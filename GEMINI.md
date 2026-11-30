@@ -143,6 +143,8 @@ Detailed procedures for specific workflows are documented in `.agents/skills/` (
 | **seo-llms** | Updating SEO, JSON-LD, llms.txt, feeds | `.agents/skills/seo-llms/SKILL.md` |
 | **upvote-function** | Modifying the upvote system (**plan-first**) | `.agents/skills/upvote-function/SKILL.md` |
 | **upstream-sync** | Syncing upstream template (`zola-slate`) with downstream forks | `.agents/skills/upstream-sync/SKILL.md` |
+| **shortcodes** | Using, creating, or debugging Zola shortcodes/components | `.agents/skills/shortcodes/SKILL.md` |
+| **accessibility** | WCAG AA compliance, ARIA, contrast, focus, touch targets | `.agents/skills/accessibility/SKILL.md` |
 
 ## Audits & Reviews
 

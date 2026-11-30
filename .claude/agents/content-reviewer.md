@@ -35,14 +35,14 @@ Verify all required fields are present in the `+++` TOML block:
 - `title` (non-empty string)
 - `description` (non-empty string)
 - `date` (bare TOML date, e.g., `date = 2026-06-14` — NOT quoted)
-- `[extra]` block with at least `toc`, `license`
+- `[extra]` block with at least `toc`, `license` (plus `katex = true` if body uses LaTeX math and `mermaid = true` if body uses Mermaid diagrams)
 - `[taxonomies]` block with the correct taxonomy key
 
 ### Taxonomy Correctness
-- Files in `content/posts/` MUST use `post_tags`
-- Files in `content/rtd/` MUST use `rtd_tags`
-- Files in `content/travel/` MUST use `travel_tags`
-- Flag if the wrong taxonomy key is used
+- Files in `content/posts/` MUST use `post_tags` (with `"post"` as the first tag)
+- Files in `content/rtd/` MUST use `rtd_tags` (with `"rtd"` as the first tag)
+- Files in `content/travel/` MUST use `travel_tags` (with `"travel"` as the first tag)
+- Flag if the wrong taxonomy key or missing section tag is used
 
 ### Date Format
 - `date` MUST be a bare TOML date: `date = 2026-06-14`
@@ -67,9 +67,10 @@ Verify all required fields are present in the `+++` TOML block:
 - Flag if `Flush!` is missing, has wrong capitalization, or lacks the blank lines
 
 ### Shortcode Syntax
-- Verify Zola 0.23 component syntax is used:
+- Verify Zola 0.23 component syntax is used (per `shortcodes` skill):
   - Block: `{% <admonition kind="note"> %}...{% </admonition> %}`
-  - Inline: `{{ <img path="..." /> }}`, `{{ <youtube id="..." /> }}`
+  - Inline: `{{ <img path="..." alt="..." /> }}`, `{{ <img_caption path="..." caption="..." /> }}`, `{{ <youtube id="..." /> }}`, `{{ <icon name="..." /> }}`
+- Verify `img` / `img_caption` paths are relative to `static/` (not starting with `/static/`)
 - Flag old-style `{{ shortcode() }}` or Hugo-style `{{< shortcode >}}`
 
 ### License Field
@@ -78,8 +79,8 @@ Verify all required fields are present in the `+++` TOML block:
 
 ### Markdown Cleanliness & Syntax
 - **Fenced code block language**: Every code block must declare a language (e.g. ` ```bash `); flag unlabelled blocks
-- **No raw HTML or inline styles**: Flag any `<tag style="...">` or unnecessary raw HTML in Markdown (use shortcodes instead)
-- **Image alt text**: Verify all images have meaningful `alt` text
+- **No raw HTML or inline styles**: Flag any `<tag style="...">`, `<b>`/`<i>` styling tags, or unnecessary raw HTML in Markdown (use shortcodes or `[extra]` front matter on `_index.md` instead)
+- **Image alt text**: Verify all images have meaningful `alt` text (or `caption` for `img_caption`)
 - **Template tag escaping**: Literal `{{` or `{%` in Markdown code samples MUST be escaped with `{% raw %}...{% endraw %}`
 - **Smart punctuation**: Verify plain quotes (`"`, `'`) and hyphens (`--`, `---`) are used; flag hand-inserted curly quotes or em dashes
 
