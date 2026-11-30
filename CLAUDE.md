@@ -141,5 +141,7 @@ Before completing any task:
 | **seo-llms** | Updating SEO, JSON-LD, llms.txt, feeds | `.claude/skills/seo-llms/SKILL.md` |
 | **upvote-function** | Modifying upvote function or client (**plan-first**) | `.claude/skills/upvote-function/SKILL.md` |
 | **upstream-sync** | Syncing upstream template (`zola-slate`) with downstream forks | `.claude/skills/upstream-sync/SKILL.md` |
+| **shortcodes** | Using, creating, or debugging Zola shortcodes/components | `.claude/skills/shortcodes/SKILL.md` |
+| **accessibility** | WCAG AA compliance, ARIA, contrast, focus, touch targets | `.claude/skills/accessibility/SKILL.md` |
 | **content-reviewer** | Post review, front matter validation, proofreading | `.claude/agents/content-reviewer.md` |
 | **site-auditor** | Non-content code, CSS, JS, template, CSP & OG audit | `.claude/agents/site-auditor.md` |
