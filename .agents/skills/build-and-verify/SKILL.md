@@ -128,6 +128,89 @@ make check-links
    - Verify any UI change down to `360px` viewport width.
    - Confirm zero horizontal page scroll (`overflow-x: hidden`), proper text wrapping, and touch targets >= 44×44px.
 
+## Make Targets Reference
+
+| Target | Command | What it does |
+|---|---|---|
+| `make build` | `zola build` + OG images + copy .md + llms.txt fix | Full production build |
+| `make preview` | `zola serve --drafts` | Local dev server with drafts |
+| `make og-images` | `uv run scripts/generate_og_images.py` | Generate OG social preview images |
+| `make check-links` | `lychee "public/**/*.html"` | Check for broken links (requires lychee) |
+| `make post Title, Desc` | `./bin/post Title, Desc` | Scaffold a new post |
+| `make rtd Title, Desc` | `./bin/rtd Title, Desc` | Scaffold a new RTD article |
+| `make travel Title, Desc` | `./bin/travel Title, Desc` | Scaffold a new travel entry |
+
+## Deprecated & Banned Patterns Quick Reference
+
+These patterns MUST NOT exist in the codebase. If found, refactor immediately.
+
+### HTML (in `templates/`)
+
+| Banned | Replacement |
+|---|---|
+| `<center>`, `<font>`, `<marquee>` | CSS classes |
+| `align=`, `bgcolor=`, `border=` attributes | CSS classes |
+| `frameborder=` | CSS `border: none` |
+| `type="text/javascript"` | Omit (default for `<script>`) |
+| `type="text/css"` | Omit (default for `<style>`) |
+| `X-UA-Compatible` meta | Remove entirely |
+| `<b>` / `<i>` for styling | `<strong>` / `<em>` or CSS |
+| `style="..."` attributes | CSS classes in `main.css` |
+| `<style>` blocks | External `main.css` |
+| `onclick=` / `on*=` handlers | `addEventListener` in external JS |
+| `javascript:` URLs | `addEventListener` in external JS |
+| Inline `<script>` (executable) | External JS files (exception: `<script type="application/ld+json">`) |
+
+### CSS (in `static/styles/main.css`)
+
+| Banned | Replacement |
+|---|---|
+| `@import` | `<link>` in HTML or CSS layers |
+| `!important` (outside `@layer utilities`) | Increase specificity or refactor |
+| Float-based layout / clearfix hacks | Flexbox or Grid |
+| Vendor prefixes (without proven need) | Standard properties |
+| ID selectors for styling (`#id {}`) | Class selectors |
+| Hardcoded hex colors outside `@layer tokens` | Use `--color-*` custom properties |
+| `px` font sizes on body text | Use `rem` / `clamp()` / `var(--step-*)` |
+
+### JavaScript (in `static/js/`, excluding vendor bundles)
+
+| Banned | Replacement |
+|---|---|
+| `var` | `const` / `let` |
+| `document.write` | DOM manipulation |
+| `eval()` / `new Function` | Direct code |
+| `.substr()` | `.slice()` |
+| `escape()` / `unescape()` | `encodeURIComponent()` / `decodeURIComponent()` |
+| `document.execCommand` | `navigator.clipboard` |
+| `XMLHttpRequest` | `fetch` with `AbortController` |
+| `unload` event | `pagehide` event |
+| `innerHTML` with dynamic data | `textContent` or `createElement` |
+| `el.style.x = ...` | `el.style.setProperty("--x", value)` + CSS |
+| `setAttribute("style", ...)` | Toggle classes or `data-*` attributes |
+| UA sniffing | Feature detection |
+
+### Python (in `scripts/`)
+
+| Banned | Replacement |
+|---|---|
+| `datetime.utcnow()` | `datetime.now(UTC)` |
+| Bare `except:` | `except Exception:` or specific |
+| `os.path` | `pathlib.Path` |
+| `Image.ANTIALIAS` | `Image.Resampling.LANCZOS` |
+| `ImageDraw.textsize` | `textbbox` / `textlength` |
+| `shell=True` with user input | `subprocess.run(list, check=True)` |
+| Mutable default arguments | `None` default + `if arg is None: arg = []` |
+
+### Zola / Tera (in `templates/` and `content/`)
+
+| Banned | Replacement |
+|---|---|
+| `{{ shortcode() }}` (old syntax) | `{{ <shortcode /> }}` (component syntax) |
+| `{{< shortcode >}}` (Hugo syntax) | `{% <shortcode> %}...{% </shortcode> %}` |
+| Deprecated Tera filters | Check [Tera changelog](https://github.com/Keats/tera/blob/master/CHANGELOG.md) |
+| Deprecated Zola functions | Check [Zola changelog](https://github.com/getzola/zola/blob/master/CHANGELOG.md) |
+
 ## Common Error Patterns
 
 | Error | Cause | Fix |
