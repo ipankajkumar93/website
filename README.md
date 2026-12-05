@@ -231,6 +231,6 @@ Third-party components and their licenses are fully documented in [THIRD-PARTY-L
 
 <div align="center">
 
-Crafted with ❤️ by [Pankaj Kumar](https://pankajkumar.xyz)
+Crafted with ❤️ by [Pankaj Kumar](https://pankaj.xyz)
 
 </div>
