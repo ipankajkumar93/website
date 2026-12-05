@@ -4,7 +4,7 @@
 # dependencies = ["Pillow"]
 # ///
 """
-OG Image Generator for pankajkumar.xyz
+OG Image Generator for pankaj.xyz
 
 Generates social preview images for blog posts that don't have a custom og_preview_img.
 Uses the blog's warm terracotta aesthetic with clean, modern typography.
@@ -28,7 +28,7 @@ CACHE_VERSION = 1
 # Configuration
 CONFIG = {
     "author": "Pankaj Kumar",
-    "site": "pankajkumar.xyz",
+    "site": "pankaj.xyz",
     "width": 1200,
     "height": 630,
     "padding": 80,
@@ -149,7 +149,7 @@ class OGImageGenerator:
 
     def _content_hash(self, title: str, description: str, category: str = None, date_str: str = "", read_time: int = 0) -> str:
         """Generate hash for caching."""
-        content = f"{CACHE_VERSION}:{title}:{description}:{category}:{date_str}:{read_time}"
+        content = f"{CACHE_VERSION}:{CONFIG['author']}:{CONFIG['site']}:{title}:{description}:{category}:{date_str}:{read_time}"
         return hashlib.sha256(content.encode()).hexdigest()[:16]
 
     def _parse_frontmatter(self, content: str) -> dict | None:
