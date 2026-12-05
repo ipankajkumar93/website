@@ -1,18 +1,18 @@
 <div align="center">
 
-# pankajkumar.xyz
+# pankaj.xyz
 
 My personal website, blog, and digital home on the internet.
 
 <p align="center">
-  <a href="https://pankajkumar.xyz"><img src="https://img.shields.io/badge/Website-pankajkumar.xyz-00BFA5?style=for-the-badge&logo=safari&logoColor=white" alt="Website"></a>
+  <a href="https://pankaj.xyz"><img src="https://img.shields.io/badge/Website-pankaj.xyz-00BFA5?style=for-the-badge&logo=safari&logoColor=white" alt="Website"></a>
   <a href="https://github.com/iPankajKumar93"><img src="https://img.shields.io/badge/GitHub-iPankajKumar93-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="GitHub"></a>
 </p>
 
 <p align="center">
   <a href="https://www.getzola.org/"><img src="https://img.shields.io/badge/Built%20with-Zola-D32F2F?style=for-the-badge&logo=zola" alt="Built with Zola"></a>
   <a href="https://pages.cloudflare.com/"><img src="https://img.shields.io/badge/Deployed%20on-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare" alt="Deployed on Cloudflare Pages"></a>
-  <a href="https://pankajkumar.xyz"><img src="https://img.shields.io/badge/Website-UP-success?style=for-the-badge" alt="Website Status"></a>
+  <a href="https://pankaj.xyz"><img src="https://img.shields.io/badge/Website-UP-success?style=for-the-badge" alt="Website Status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Source%20Code-GPLv3-blue?style=for-the-badge" alt="Source Code License"></a>
   <a href="LICENSE-CONTENT"><img src="https://img.shields.io/badge/Content-CC%20BY--NC--SA%204.0-FF1493?style=for-the-badge" alt="Content License"></a>
   <a href="THIRD-PARTY-LICENSES.md"><img src="https://img.shields.io/badge/3rd%20Party-Licenses-blueviolet?style=for-the-badge" alt="3rd Party Licenses"></a>
@@ -159,7 +159,7 @@ These are intentional style choices baked into the site's voice:
 - **Footer:** _Crafted with ❤️ by Pankaj Kumar_
 - **Nav prefixes:** `>` and `./` (shell-language aesthetic)
 
-> 📖 For a full reference of supported Markdown syntax, formatting elements, and content patterns used across the site, see the **[Post Syntax Guide](https://www.pankajkumar.xyz/posts/post-syntax-guide/)**.
+> 📖 For a full reference of supported Markdown syntax, formatting elements, and content patterns used across the site, see the **[Post Syntax Guide](https://www.pankaj.xyz/posts/post-syntax-guide/)**.
 
 ---
 
@@ -234,6 +234,6 @@ Third-party components and their licenses are fully documented in [THIRD-PARTY-L
 
 <div align="center">
 
-Crafted with ❤️ by [Pankaj Kumar](https://pankajkumar.xyz)
+Crafted with ❤️ by [Pankaj Kumar](https://pankaj.xyz)
 
 </div>

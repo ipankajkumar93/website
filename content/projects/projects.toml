@@ -13,7 +13,7 @@ stars = 0
 forks = 0
 language = "CSS, JavaScript, HTML, Shell"
 links = [
-  { name = "URL", url = "https://markview.pankajkumar.xyz/" },
+  { name = "URL", url = "https://markview.pankaj.xyz/" },
   { name = "GitHub", url = "https://github.com/iPankajKumar93/markview" },
 ]
 featured = true
@@ -42,7 +42,7 @@ stars = 2
 forks = 0
 language = "HTML, Python, JavaScript, Shell"
 links = [
-  { name = "URL", url = "https://pankajkumar.xyz" },
+  { name = "URL", url = "https://pankaj.xyz" },
   { name = "GitHub", url = "https://github.com/iPankajKumar93/website" },
 ]
 featured = false
@@ -68,7 +68,7 @@ stars = 0
 forks = 0
 language = "HTML, Python, JavaScript, Shell"
 links = [
-  { name = "URL", url = "https://zola-slate.pankajkumar.xyz" },
+  { name = "URL", url = "https://zola-slate.pankaj.xyz" },
   { name = "GitHub", url = "https://github.com/iPankajKumar93/zola-slate" },
 ]
 featured = true
