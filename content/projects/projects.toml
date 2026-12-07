@@ -58,6 +58,7 @@ language = "Markdown"
 links = [
   { name = "GitHub", url = "https://github.com/iPankajKumar93/homeLab" },
 ]
+featured = false
 
 [[project]]
 name = "zola-slate"
@@ -70,5 +71,19 @@ language = "HTML, Python, JavaScript, Shell"
 links = [
   { name = "URL", url = "https://zola-slate.pankaj.xyz" },
   { name = "GitHub", url = "https://github.com/iPankajKumar93/zola-slate" },
+]
+featured = true
+
+[[project]]
+name = "flux"
+description = "A modern network management interface for OpenWRT routers"
+created = "Dec 2026"
+pushed = "Dec 2026"
+stars = 0
+forks = 0
+language = "HTML, Python, JavaScript, Shell"
+links = [
+  { name = "URL", url = "https://ipankajkumar93.github.io/flux/" },
+  { name = "GitHub", url = "https://github.com/ipankajkumar93/flux" },
 ]
 featured = true
