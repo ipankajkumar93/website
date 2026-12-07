@@ -1,8 +1,21 @@
 # GitHub Projects
 # Generated on 2026-06-13 22:41:32
-# Total projects: 4
+# Total projects: 5
 
 
+[[project]]
+name = "flux"
+description = "A modern network management interface for OpenWRT routers"
+created = "Dec 2026"
+pushed = "Dec 2026"
+stars = 0
+forks = 0
+language = "Svelte, TypeScript, JavaScript, Shell"
+links = [
+  { name = "URL", url = "https://ipankajkumar93.github.io/flux/" },
+  { name = "GitHub", url = "https://github.com/ipankajkumar93/flux" },
+]
+featured = true
 
 [[project]]
 name = "markview"
@@ -71,19 +84,5 @@ language = "HTML, Python, JavaScript, Shell"
 links = [
   { name = "URL", url = "https://zola-slate.pankaj.xyz" },
   { name = "GitHub", url = "https://github.com/iPankajKumar93/zola-slate" },
-]
-featured = true
-
-[[project]]
-name = "flux"
-description = "A modern network management interface for OpenWRT routers"
-created = "Dec 2026"
-pushed = "Dec 2026"
-stars = 0
-forks = 0
-language = "HTML, Python, JavaScript, Shell"
-links = [
-  { name = "URL", url = "https://ipankajkumar93.github.io/flux/" },
-  { name = "GitHub", url = "https://github.com/ipankajkumar93/flux" },
 ]
 featured = true
