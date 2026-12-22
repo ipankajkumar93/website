@@ -33,7 +33,7 @@ All responses (`/*`):
 | Directive | Value | What it allows |
 |---|---|---|
 | `default-src` | `'self'` | Only same-origin by default |
-| `script-src` | `'self' 'unsafe-inline' https://static.cloudflareinsights.com https://*.cloudflareinsights.com` | Self-hosted JS + inline scripts + Cloudflare analytics |
+| `script-src` | `'self' 'wasm-unsafe-eval' 'unsafe-inline' https://static.cloudflareinsights.com https://*.cloudflareinsights.com` | Self-hosted JS + WebAssembly compilation (Pagefind search) + inline scripts + Cloudflare analytics |
 | `style-src` | `'self' 'unsafe-inline'` | Self-hosted CSS + inline styles |
 | `img-src` | `'self' data: https:` | Self-hosted + data URIs + any HTTPS image |
 | `font-src` | `'self'` | Self-hosted fonts ONLY |
@@ -79,5 +79,6 @@ When adding a new external resource, identify which CSP directive needs updating
 - `'unsafe-inline'` is in both `script-src` and `style-src` — this is intentional for inline theme detection and styles.
 - The `connect-src 'self' https:` is intentionally permissive in the base template for HTTPS APIs (e.g., Umami analytics, upvote API).
 - Adding `'unsafe-eval'` to `script-src` should be avoided. If a library requires it, find an alternative.
+- `'wasm-unsafe-eval'` is present for Pagefind, which compiles a self-hosted WebAssembly module from `/pagefind/`. It permits WebAssembly compilation only, not JS `eval()`/`new Function`. Removing it silently breaks post search.
 - YouTube embeds use `youtube-nocookie.com` for privacy. Switching to `youtube.com` is intentional for compatibility.
 

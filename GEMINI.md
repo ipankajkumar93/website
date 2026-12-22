@@ -13,13 +13,13 @@ Dual-licensed: GPLv3 (code), CC BY-NC-SA 4.0 (content).
 
 - **SSG**: Zola 0.23.6 — `config.toml` is the single source of truth
 - **CSS**: `static/styles/main.css` (vanilla CSS custom properties, CSS layers) & `static/styles/fonts.css` (`@font-face`, `font-display: swap`) — no Sass
-- **JS**: vanilla — `static/js/{theme,main,analytics,upvote-client,search,search-loader,alias-redirect}.js` (excluding vendor `mermaid.min.js` & `static/katex/`)
+- **JS**: vanilla — `static/js/{theme,main,analytics,upvote-client,search,alias-redirect}.js` (excluding vendor `static/js/mermaid/` & `static/katex/`)
 - **Templates**: Tera — `templates/` (`base.html` → `page.html` / `section.html`)
 - **Content**: `content/<section>/<slug>/index.md` (page bundles with TOML front matter)
-- **Build**: `make build` or `bin/build.sh` → `zola build` → OG images → copy .md → fix llms.txt
+- **Build**: `make build` or `bin/build.sh` → `zola build` → OG images → copy .md → flatten `llms.txt` / `llms-full.txt` / `search-data.json` → Pagefind index
 - **Deploy**: Cloudflare Pages (auto-builds from `master` via `bin/build.sh`)
 - **Upvotes**: CF Pages Function (`functions/api/upvote-server.js`) → Neon PostgreSQL
-- **Search**: elasticlunr.js (Zola-generated index)
+- **Search**: Pagefind (`pagefind --site public` after `zola build`; pinned in `bin/build.sh`; needs CSP `'wasm-unsafe-eval'`). `zola serve` has no post index; use `make preview-search`
 - **OG images**: `uv run scripts/generate_og_images.py` (Python + Pillow, cached in `.og_cache.json`)
 - **Branches**: `develop` (work here) → merge to `master` (deploys)
 
@@ -29,6 +29,7 @@ Dual-licensed: GPLv3 (code), CC BY-NC-SA 4.0 (content).
 Build (Zola only):    zola build
 Full build:           make build          (zola + OG images + copy .md + llms.txt fix)
 Serve (with drafts):  zola serve --drafts (or: make preview)
+Serve with search:    make preview-search (full build + pagefind --serve)
 Check:                zola check
 OG images:            make og-images      (or: uv run scripts/generate_og_images.py)
 New post:             make post Title, Description

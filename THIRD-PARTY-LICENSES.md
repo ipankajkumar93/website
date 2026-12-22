@@ -58,6 +58,9 @@ The underlying layout and styling are heavily inspired by [bearblog.dev](https:/
 ### KaTeX
 [KaTeX](https://katex.org/) is used for fast math typesetting and rendering natively in the browser. It is licensed under the MIT License.
 
+### Pagefind
+[Pagefind](https://pagefind.app/) generates the static full-text search index at build time and runs the search in the browser. It is licensed under the MIT License.
+
 ## Fonts
 
 ### Geist

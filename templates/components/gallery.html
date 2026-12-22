@@ -1,0 +1,4 @@
+{% component gallery() %}
+{#- Keep the grid a single HTML block: a blank line would end it and Markdown would wrap each image in <p>, breaking the grid. Body is the author's rendered lightbox/img components. -#}
+<div class="image-grid">{{ body | trim | replace(from="\n\n\n", to="\n") | replace(from="\n\n", to="\n") | safe }}</div>
+{% endcomponent gallery %}

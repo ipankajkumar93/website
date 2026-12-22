@@ -6,38 +6,82 @@
     const searchResults = document.getElementById('search-results');
     const searchClose = document.querySelector('.search-close');
     const searchBackdrop = document.querySelector('.search-modal-backdrop');
-    const searchDataEl = document.getElementById('search-data');
+    const config = document.currentScript?.dataset ?? {};
+    const searchDataUrl = config.searchData;
+    const pagefindUrl = config.pagefind;
+    // Path prefix for result URLs when the site lives under a subpath.
+    const siteBasePath = config.baseUrl ? new URL(config.baseUrl, window.location.href).pathname : '/';
 
-    if (searchBtns.length === 0 || !searchModal || !searchDataEl) return;
+    if (searchBtns.length === 0 || !searchModal || !searchDataUrl) return;
 
-    let searchData = {};
-    try {
-        searchData = JSON.parse(searchDataEl.textContent);
-    } catch (e) {
-        console.error('Failed to parse search data', e);
-        searchData = { projects: [], menu: [] };
-    }
-
-    const projectData = searchData.projects || [];
-    const servicesData = searchData.services || [];
-    const menuData = searchData.menu || [];
-
-    // Precompute menu names and category order
+    // Projects / services / menu data, fetched once from /search-data.json
+    // (templates/search-data.html) instead of being inlined in every page.
+    let projectData = [];
+    let servicesData = [];
+    let menuData = [];
     let projectsMenuName = 'Projects';
     let servicesMenuName = 'Services';
-    const categoryOrder = [];
-    menuData.forEach(item => {
-        categoryOrder.push(item.name);
-        if (item.url.includes("projects")) {
-            projectsMenuName = item.name;
-        }
-        if (item.url.includes("services")) {
-            servicesMenuName = item.name;
-        }
-    });
-    categoryOrder.push('Other');
+    let categoryOrder = ['Other'];
+    let searchDataPromise = null;
 
-    let searchIndex = null;
+    function applySearchData(data) {
+        projectData = data.projects ?? [];
+        servicesData = data.services ?? [];
+        menuData = data.menu ?? [];
+        categoryOrder = [];
+        menuData.forEach(item => {
+            categoryOrder.push(item.name);
+            if (item.url.includes('projects')) projectsMenuName = item.name;
+            if (item.url.includes('services')) servicesMenuName = item.name;
+        });
+        categoryOrder.push('Other');
+    }
+
+    // Resolves even on failure (post search still works); a failed fetch is
+    // retried on the next open.
+    function loadSearchData() {
+        searchDataPromise ??= (async () => {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 10000);
+            try {
+                const response = await fetch(searchDataUrl, { signal: controller.signal });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                // `zola serve` appends its live-reload <script> to every response;
+                // strip it so local preview parses (production output is pure JSON).
+                const text = await response.text();
+                const devSuffix = text.indexOf('<script>window.LiveReloadOptions');
+                applySearchData(JSON.parse(devSuffix === -1 ? text : text.slice(0, devSuffix)));
+            } catch (e) {
+                console.error('Failed to load search data', e);
+                searchDataPromise = null;
+            } finally {
+                clearTimeout(timeoutId);
+            }
+        })();
+        return searchDataPromise;
+    }
+
+    // Pagefind full-text index (built by `pagefind --site public` after zola build).
+    // Loaded on first intent; its WebAssembly needs CSP 'wasm-unsafe-eval'.
+    let pagefind = null;
+    let pagefindPromise = null;
+
+    function loadPagefind() {
+        if (!pagefindUrl) return Promise.reject(new Error('No Pagefind bundle URL configured'));
+        pagefindPromise ??= import(pagefindUrl)
+            .then(async (pf) => {
+                await pf.options({ baseUrl: siteBasePath });
+                await pf.init();
+                pagefind = pf;
+            })
+            .catch((err) => {
+                pagefindPromise = null; // allow a retry on the next open
+                throw err;
+            });
+        return pagefindPromise;
+    }
+
+    let searchSeq = 0; // guards against out-of-order async results
     let debounceTimer = null;
     let typeInterval = null;
     const fullPlaceHolder = (searchInput && searchInput.getAttribute('placeholder')) || "Type to Search…";
@@ -69,11 +113,46 @@
         return /^(https?:\/\/|\/|#)/i.test(trimmed);
     }
 
-    function initSearchIndex() {
-        if (searchIndex) return;
-        if (typeof elasticlunr !== 'undefined' && typeof window.searchIndex !== 'undefined') {
-            searchIndex = elasticlunr.Index.load(window.searchIndex);
+    // Lower-cased query terms, longest first so the highlight regex prefers them.
+    function queryTerms(query) {
+        const terms = new Set(query.toLowerCase().split(/\s+/).filter(t => t.length >= 2));
+        return [...terms].sort((a, b) => b.length - a.length);
+    }
+
+    const escapeRegExp = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+    // Append text to el, wrapping matched terms in <mark>.
+    function appendHighlighted(el, text, terms) {
+        if (terms.length === 0) {
+            el.textContent = text;
+            return;
         }
+        const re = new RegExp(`(${terms.map(escapeRegExp).join('|')})`, 'gi');
+        text.split(re).forEach((part, i) => {
+            if (!part) return;
+            if (i % 2 === 1) {
+                const mark = document.createElement('mark');
+                mark.textContent = part;
+                el.appendChild(mark);
+            } else {
+                el.appendChild(document.createTextNode(part));
+            }
+        });
+    }
+
+    // Pagefind excerpts are entity-encoded text plus <mark> tags. Rebuild them
+    // as text nodes and <mark> elements, never as raw markup.
+    function appendExcerpt(el, html) {
+        const doc = new DOMParser().parseFromString(`<body>${html}</body>`, 'text/html');
+        doc.body.childNodes.forEach(node => {
+            if (node.nodeName === 'MARK') {
+                const mark = document.createElement('mark');
+                mark.textContent = node.textContent;
+                el.appendChild(mark);
+            } else {
+                el.appendChild(document.createTextNode(node.textContent));
+            }
+        });
     }
 
     function openSearch() {
@@ -90,25 +169,27 @@
         
         typePlaceHolder();
 
-        if (window.__searchLoaded && window.__searchLoaded()) {
-            initSearchIndex();
-            setTimeout(() => {
-                searchInput.focus();
-            }, 100);
-        } else {
-            renderEmptyState('Indexing…');
-            searchInput.disabled = true;
-            if (window.__loadSearch) {
-                window.__loadSearch(function() {
-                    initSearchIndex();
-                    searchInput.disabled = false;
-                    renderEmptyState('Start typing to search');
-                    setTimeout(() => {
-                        searchInput.focus();
-                    }, 100);
-                });
-            }
+        const focusInput = () => setTimeout(() => searchInput.focus(), 100);
+        if (pagefind && searchDataPromise) {
+            focusInput();
+            return;
         }
+
+        renderEmptyState('Indexing…');
+        searchInput.disabled = true;
+        // Project/service search still works if the Pagefind bundle is missing
+        // (e.g. under `zola serve`; use `make preview-search` for full search).
+        Promise.allSettled([loadPagefind(), loadSearchData()])
+            .then(([pf]) => {
+                if (pf.status === 'rejected') {
+                    console.warn('Pagefind index unavailable; post search disabled. Run `make preview-search` locally.', pf.reason);
+                }
+                renderEmptyState('Start typing to search');
+            })
+            .finally(() => {
+                searchInput.disabled = false;
+                focusInput();
+            });
     }
 
     function closeSearch() {
@@ -165,36 +246,32 @@
         }));
     }
 
-    function performSearch(query) {
+    async function performSearch(query) {
+        const seq = ++searchSeq;
         if (!query || query.length < 2) {
             renderEmptyState('Start typing to search');
             return;
         }
 
         let results = [];
+        const terms = queryTerms(query);
 
-        if (searchIndex) {
-            const elasticResults = searchIndex.search(query, {
-                fields: { title: { boost: 3 }, body: { boost: 1 } },
-                bool: 'OR',
-                expand: true
-            });
-
-            results = elasticResults.slice(0, 20).map(r => {
-                const item = searchIndex.documentStore.getDoc(r.ref);
-                let resultUrl = r.ref;
-                try {
-                    const parsed = new URL(r.ref);
-                    resultUrl = parsed.pathname;
-                } catch(e) { /* relative path */ }
-                return {
-                    title: item.title,
-                    description: item.body ? item.body.substring(0, 150) + '…' : '',
-                    url: resultUrl,
-                    category: getCategory(r.ref)
-                };
-            });
+        if (pagefind) {
+            try {
+                const search = await pagefind.search(query);
+                const pages = await Promise.all(search.results.slice(0, 20).map(r => r.data()));
+                if (seq !== searchSeq) return; // a newer query has started
+                results = pages.map(d => ({
+                    title: d.meta?.title || d.url,
+                    excerptHtml: d.excerpt,
+                    url: d.url,
+                    category: getCategory(d.url)
+                }));
+            } catch (err) {
+                console.error('Pagefind search failed', err);
+            }
         }
+        if (seq !== searchSeq) return;
 
         const projectResults = searchProjects(query).slice(0, 10);
         const serviceResults = searchServices(query).slice(0, 10);
@@ -258,13 +335,17 @@
 
                 const titleEl = document.createElement('span');
                 titleEl.className = 'search-result-title';
-                titleEl.textContent = item.title;
+                appendHighlighted(titleEl, item.title, terms);
                 linkEl.appendChild(titleEl);
 
-                if (item.description) {
+                if (item.excerptHtml || item.description) {
                     const descEl = document.createElement('span');
                     descEl.className = 'search-result-desc';
-                    descEl.textContent = String(item.description).slice(0, 120);
+                    if (item.excerptHtml) {
+                        appendExcerpt(descEl, item.excerptHtml);
+                    } else {
+                        appendHighlighted(descEl, String(item.description), terms);
+                    }
                     linkEl.appendChild(descEl);
                 }
 
@@ -277,7 +358,17 @@
         searchResults.replaceChildren(fragment);
     }
 
-    searchBtns.forEach(btn => btn.addEventListener('click', openSearch));
+    // Start fetching the index as soon as a visitor shows intent to search.
+    const preload = () => {
+        loadPagefind().catch(() => {});
+        loadSearchData();
+    };
+    searchBtns.forEach(btn => {
+        btn.addEventListener('pointerenter', preload, { once: true });
+        btn.addEventListener('focus', preload, { once: true });
+        btn.addEventListener('touchstart', preload, { once: true, passive: true });
+        btn.addEventListener('click', openSearch);
+    });
     if (searchClose) searchClose.addEventListener('click', closeSearch);
     if (searchBackdrop) searchBackdrop.addEventListener('click', closeSearch);
 
@@ -288,6 +379,7 @@
 
     if (searchInput) {
         searchInput.addEventListener('input', function () {
+            pagefind?.preload(this.value.trim());
             clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => performSearch(this.value.trim()), 250);
         });

@@ -38,7 +38,7 @@ The site covers writing, homelab notes, read-the-docs references, project logs, 
 |---|---|
 | Static Site Generator | [Zola](https://www.getzola.org/) (Rust) |
 | Hosting & CDN | [Cloudflare Pages](https://pages.cloudflare.com/) |
-| Search | [elasticlunr.js](http://elasticlunr.com/) |
+| Search | [Pagefind](https://pagefind.app/) |
 | Syntax Highlighting | Zola native (built-in) |
 | Diagrams | [Mermaid.js](https://mermaid.js.org/) |
 | Math Rendering | [KaTeX](https://katex.org/) |
@@ -57,31 +57,32 @@ The site covers writing, homelab notes, read-the-docs references, project logs, 
 - Hidden HTML directives to route AI scrapers away from HTML and directly to the clean Markdown endpoints
 
 **🧭 Navigation & UX**
-- Overhauled Header and Nav Menu UI with shell-language prefixes (`>`, `./`) matching the terminal aesthetic
-- Smooth `@view-transition` page transitions with clip-path reveal for theme toggling
+- Shell-language nav prefixes (`>`, `./`) matching the site's terminal aesthetic
+- Native browser navigation (no SPA routing)
 - Responsive sticky Table of Contents (mobile, tablet, desktop)
 - Custom interactive tooltips for mouse hover events
 - Floating back-to-top button for long reads
 
 **🔍 Content & Discovery**
-- Full-text site search via enhanced elasticlunr modal
+- Full-text site search powered by Pagefind, with highlighted excerpts (the index loads only when you search, in small chunks)
 - Topics taxonomy - unified tag browsing across posts and notes
 - AJAX pagination - seamless page turns without full reloads
 - Next / Previous post navigation
-- Convenient "Copy URL" functionality below post titles and auto-generated anchor links for H2 sections
-- Social sharing buttons ("Worth sharing?")
+- Social sharing buttons ("Worth sharing?"), plus the native share sheet where supported
+- Related posts by shared tags (`related_posts` in `config.toml`)
 
 **💻 Code & Writing**
 - Native diff highlighting support
-- Mermaid diagram rendering (auto-detected fenced code blocks, with race-condition safeguards)
-- Enhanced Footnote UI for improved readability and navigation
+- Mermaid diagram rendering (auto-detected fenced code blocks; loaded only when a diagram scrolls into view)
+- Click-to-zoom `lightbox` images and `gallery` grids
+- Click-to-load YouTube embeds (no YouTube requests until play)
 - Code copy button with correct handling of soft-wrapped lines
 - JetBrains Mono monospace stack for all code surfaces
 - Custom icon system for Read Time indicators
 
 **🎨 Design & Theming**
 - Stone-palette dark/light color system with WCAG-compliant three-tier text hierarchy
-- Light/dark theme toggle with View Transitions API clip-path reveal
+- Light / dark / system theme toggle (follows the OS in system mode) with a View Transitions cross-fade
 - Dynamic Open Graph image generation for social sharing
 - PWA manifest
 - Custom inline SVG icon system using macro
@@ -98,6 +99,7 @@ The site covers writing, homelab notes, read-the-docs references, project logs, 
 
 - [Zola](https://www.getzola.org/documentation/getting-started/installation/)
 - [uv](https://github.com/astral-sh/uv) (for OG image generation)
+- [Pagefind](https://pagefind.app/) (for the search index; `bin/build.sh` installs the pinned version)
 - `make`
 
 ### ⚡ Quick Start
@@ -112,9 +114,12 @@ zola serve --drafts
 
 # or via make
 make preview
+
+# Full build + local server with working site search
+make preview-search
 ```
 
-The site will be available at `http://127.0.0.1:1111`.
+The site will be available at `http://127.0.0.1:1111`. `zola serve` doesn't build the Pagefind index, so post search only works with `make preview-search`.
 
 ### 🖼️ Generating OG Images
 
@@ -224,6 +229,7 @@ Third-party components and their licenses are fully documented in [THIRD-PARTY-L
 | [zola-bearblog](https://codeberg.org/alanpearce/zola-bearblog) | Base theme (via mr-karan.dev) | MIT |
 | [Mermaid.js](https://mermaid.js.org/) | Diagram rendering | MIT |
 | [KaTeX](https://katex.org/) | Math rendering | MIT |
+| [Pagefind](https://pagefind.app/) | Site search | MIT |
 | [Geist](https://vercel.com/font) | Primary sans-serif font | OFL 1.1 |
 | [Instrument Serif](https://github.com/Instrument/instrument-sans) | Typography accent font | OFL 1.1 |
 | [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Monospace / code font | OFL 1.1 |

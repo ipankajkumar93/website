@@ -32,7 +32,7 @@ If creating manually (not via `make`), follow the template below exactly.
 draft = true
 slug = "my-slug"
 type = "post"                # "post" | "rtd" | "travel"
-in_search_index = true
+in_search_index = true      # false excludes the page from Pagefind site search
 title = "My Title"
 description = "A short description."
 date = 2026-06-14            # BARE TOML date — no quotes!
@@ -101,7 +101,9 @@ Flush!
 | Admonition | `{% <admonition kind="note"> %}Your text{% </admonition> %}` |
 | Image | `{{ <img path="images/photo.jpg" alt="Description" loading="lazy" /> }}` |
 | Image+caption | `{{ <img_caption path="images/photo.jpg" caption="My caption" /> }}` |
-| YouTube | `{{ <youtube id="dQw4w9WgXcQ" /> }}` |
+| YouTube | `{{ <youtube id="dQw4w9WgXcQ" title="Video title" /> }}` |
+| Lightbox image | `{{ <lightbox path="images/photo.jpg" alt="Description" width={400} /> }}` |
+| Image grid | `{% <gallery> %}` + one `lightbox` per line + `{% </gallery> %}` |
 
 Available admonition kinds: `note`, `tip`, `important`, `warning`, `caution`.
 

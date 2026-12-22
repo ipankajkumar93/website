@@ -1,93 +1,112 @@
-document.addEventListener("DOMContentLoaded", async function () {
-    function getMermaidTheme() {
-        return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "default";
-    }
+// Mermaid loader: converts ```mermaid code blocks into diagrams.
+// The ESM build (static/js/mermaid/) is imported only when the first diagram
+// approaches the viewport; mermaid then fetches just the chunks each diagram
+// type needs, instead of a multi-megabyte bundle on every page.
+(() => {
+    const entryUrl = document.currentScript?.dataset.mermaidSrc;
+    if (!entryUrl) return;
 
-    // Wait for a layout-stable frame before rendering so the container
-    // has its final dimensions.  Double-rAF guarantees at least one
-    // completed layout pass.
-    function afterLayout() {
-        return new Promise(resolve => {
-            requestAnimationFrame(() => requestAnimationFrame(resolve));
-        });
-    }
+    const getMermaidTheme = () =>
+        document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'default';
 
-    // After mermaid.run() the library stamps fixed width/height attributes
-    // on the SVG.  Strip them and rely on the viewBox so the diagram
-    // scales responsively within the flex container.
-    function makeSvgsResponsive() {
-        document.querySelectorAll(".mermaid svg").forEach(svg => {
-            const w = svg.getAttribute("width");
-            const h = svg.getAttribute("height");
-            if (w && h) {
-                // Ensure there is a viewBox so the SVG scales correctly
-                if (!svg.getAttribute("viewBox")) {
-                    // Only set viewBox if we can parse reliable absolute width/height
-                    if (!w.includes('%') && !h.includes('%')) {
-                        svg.setAttribute("viewBox", `0 0 ${parseFloat(w)} ${parseFloat(h)}`);
-                    }
-                }
-                svg.removeAttribute("width");
-                svg.removeAttribute("height");
-                // Let CSS control the size
-                const maxWidth = w.includes('%') ? w : parseFloat(w) + "px";
-                svg.style.setProperty('--svg-max-width', maxWidth);
+    // Wait for a layout-stable frame so containers have their final size.
+    const afterLayout = () =>
+        new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+
+    // mermaid stamps fixed width/height on each SVG. Strip them and rely on
+    // the viewBox so the diagram scales within its container.
+    const makeSvgsResponsive = () => {
+        document.querySelectorAll('.mermaid svg').forEach((svg) => {
+            const w = svg.getAttribute('width');
+            const h = svg.getAttribute('height');
+            if (!w || !h) return;
+            if (!svg.getAttribute('viewBox') && !w.includes('%') && !h.includes('%')) {
+                svg.setAttribute('viewBox', `0 0 ${parseFloat(w)} ${parseFloat(h)}`);
             }
+            svg.removeAttribute('width');
+            svg.removeAttribute('height');
+            svg.style.setProperty('--svg-max-width', w.includes('%') ? w : `${parseFloat(w)}px`);
         });
-    }
+    };
 
-    async function renderMermaid() {
-        if (!window.mermaid) return;
+    let mermaidPromise = null;
+    const loadMermaid = () => {
+        mermaidPromise ??= import(entryUrl).then((mod) => mod.default);
+        return mermaidPromise;
+    };
 
-        // Reset already-rendered elements
-        document.querySelectorAll(".mermaid[data-mermaid-source]").forEach(el => {
-            el.removeAttribute("data-processed");
-            el.textContent = el.getAttribute("data-mermaid-source") || "";
+    const renderAll = async () => {
+        const mermaid = await loadMermaid();
+
+        // Reset already-rendered diagrams so a theme switch re-renders them.
+        document.querySelectorAll('.mermaid[data-mermaid-source]').forEach((el) => {
+            el.removeAttribute('data-processed');
+            el.textContent = el.getAttribute('data-mermaid-source') ?? '';
         });
 
-        mermaid.initialize({ 
-            startOnLoad: false, 
+        // Mermaid 12 defaults to ELK layout and the "neo" look; pin the
+        // classic dagre look so existing diagrams keep their appearance.
+        mermaid.initialize({
+            startOnLoad: false,
             theme: getMermaidTheme(),
-            fontFamily: "var(--font-body), system-ui, sans-serif"
+            layout: 'dagre',
+            look: 'classic',
+            fontFamily: 'var(--font-body), system-ui, sans-serif',
         });
 
-        // Wait for layout and web fonts to settle before asking mermaid to measure
         await document.fonts.ready;
         await afterLayout();
         await mermaid.run();
-
-        // Post-process: make generated SVGs responsive
         makeSvgsResponsive();
-    }
-    
-    const mermaidBlocks = document.querySelectorAll('pre[data-lang="mermaid"], code[data-lang="mermaid"], pre > code.language-mermaid');
-    if (mermaidBlocks.length === 0) return;
+    };
 
-    mermaidBlocks.forEach((block) => {
-        const div = document.createElement('div');
-        div.className = 'mermaid';
-        
-        // Extract text, handling newlines properly if wrapped in spans
-        let text = block.innerText || block.textContent;
-        // Sometimes innerText can remove empty lines, if textContent has \n we can use it
-        if (block.textContent.includes('\n')) {
-            text = block.textContent;
+    const init = () => {
+        const blocks = document.querySelectorAll(
+            'pre[data-lang="mermaid"], code[data-lang="mermaid"], pre > code.language-mermaid'
+        );
+        if (blocks.length === 0) return;
+
+        const diagrams = [];
+        blocks.forEach((block) => {
+            const pre = block.tagName === 'PRE' ? block : block.closest('pre') ?? block.parentElement;
+            if (!pre?.isConnected) return; // already replaced via its <code> child
+            const text = block.textContent;
+            const div = document.createElement('div');
+            div.className = 'mermaid';
+            div.setAttribute('data-mermaid-source', text);
+            div.textContent = text;
+            pre.replaceWith(div);
+            diagrams.push(div);
+        });
+
+        let started = false;
+        const start = () => {
+            if (started) return;
+            started = true;
+            renderAll().catch((err) => console.error('Mermaid failed to render:', err));
+
+            // Re-render when the site theme changes.
+            new MutationObserver(() => {
+                renderAll().catch((err) => console.error('Mermaid failed to render:', err));
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            start();
+            return;
         }
-        
-        div.setAttribute("data-mermaid-source", text);
-        div.textContent = text;
-        
-        const pre = block.tagName === 'PRE' ? block : block.closest('pre') || block.parentElement;
-        pre.replaceWith(div);
-    });
+        const io = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+                io.disconnect();
+                start();
+            }
+        }, { rootMargin: '400px 0px' });
+        diagrams.forEach((d) => io.observe(d));
+    };
 
-    await renderMermaid();
-    
-    const mermaidObserver = new MutationObserver(() => {
-        if (document.querySelector("[data-mermaid-source]")) renderMermaid();
-    });
-    mermaidObserver.observe(document.documentElement, {
-        attributes: true,
-        attributeFilter: ["data-theme"],
-    });
-});
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init, { once: true });
+    } else {
+        init();
+    }
+})();

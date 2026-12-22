@@ -1,41 +1,43 @@
 {
   "permissions": {
     "allow": [
-      "zola check",
-      "zola build",
-      "zola serve --drafts",
-      "zola --version",
-      "make preview",
-      "make check-links",
-      "git status",
-      "git diff",
-      "git log",
-      "git branch",
-      "git show",
-      "grep -r"
+      "Bash(zola check *)",
+      "Bash(zola build *)",
+      "Bash(zola serve --drafts *)",
+      "Bash(zola --version)",
+      "Bash(make preview)",
+      "Bash(make check-links)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git branch *)",
+      "Bash(git show *)",
+      "Bash(grep -r *)"
     ],
     "ask": [
-      "make build",
-      "make og-images",
-      "uv run scripts/generate_og_images.py",
-      "uv run scripts/copy_md_files.py",
-      "make post *",
-      "make rtd *",
-      "make travel *",
-      "git add",
-      "git commit",
-      "git push",
-      "git checkout",
-      "git merge"
+      "Bash(make build)",
+      "Bash(make og-images)",
+      "Bash(uv run scripts/generate_og_images.py *)",
+      "Bash(uv run scripts/copy_md_files.py *)",
+      "Bash(make post *)",
+      "Bash(make rtd *)",
+      "Bash(make travel *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git checkout *)",
+      "Bash(git merge *)"
     ],
     "deny": [
-      "cat .env*",
-      "cat *secret*",
-      "printenv DATABASE_URL",
-      "printenv UPVOTE_SECRET",
-      "rm -rf *",
-      "wrangler *"
+      "Bash(cat .env*)",
+      "Bash(cat *secret*)",
+      "Read(./.env*)",
+      "Read(./**/.env*)",
+      "Read(./**/*secret*)",
+      "Bash(printenv DATABASE_URL)",
+      "Bash(printenv UPVOTE_SECRET)",
+      "Bash(rm -rf *)",
+      "Bash(wrangler *)"
     ]
   }
 }
-

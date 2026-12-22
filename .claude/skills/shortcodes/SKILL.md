@@ -44,10 +44,10 @@ Zola 0.23+ uses **component syntax** (not the legacy `{{ shortcode() }}` or Hugo
 | `alt` | ✅ | `""` | Meaningful alt text (accessibility requirement) |
 | `loading` | ❌ | — | `"lazy"` for below-fold images |
 | `class` | ❌ | — | CSS class(es) to add to `<img>` |
-| `avif` | ❌ | — | Path to AVIF variant for `<picture>` `<source>` |
-| `webp` | ❌ | — | Path to WebP variant for `<picture>` `<source>` |
+| `avif` | ❌ | `false` | `true` to add an AVIF `<source>`; expects a sibling file with the same name and `.avif` extension |
+| `webp` | ❌ | `false` | `true` to add a WebP `<source>`; expects a sibling file with the same name and `.webp` extension |
 
-**How it works**: Uses `get_image_metadata(path)` to auto-derive `width` and `height`, then renders a `<picture>` element if AVIF/WebP variants are provided, or a plain `<img>` otherwise. Always adds `decoding="async"`.
+**How it works**: Uses `get_image_metadata(path)` to auto-derive `width` and `height`, then renders a `<picture>` element if `avif`/`webp` are enabled (the variant path swaps `.jpg`/`.jpeg`/`.png` for `.avif`/`.webp`), or a plain `<img>` otherwise. Always adds `decoding="async"`.
 
 ### `img_caption` — Image with caption
 
@@ -83,13 +83,44 @@ Your Markdown content here.
 
 **Template**: `templates/components/youtube.html`
 
-**Syntax**: `{{ <youtube id="dQw4w9WgXcQ" /> }}`
+**Syntax**: `{{ <youtube id="dQw4w9WgXcQ" title="Video title" /> }}`
 
 | Parameter | Required | Default | Description |
 |---|---|---|---|
 | `id` | ✅ | — | YouTube video ID (the part after `v=`) |
+| `title` | ❌ | `"YouTube video"` | Accessible name for the play button and iframe |
+| `thumbnail` | ❌ | `""` | Optional `static/`-relative poster image (no remote thumbnail is fetched) |
 
-**How it works**: Renders a responsive 16:9 iframe using `youtube-nocookie.com` for privacy. The iframe origin must be allowed in `static/_headers` CSP `frame-src`.
+**How it works**: Renders a click-to-load 16:9 facade; nothing is requested from YouTube until the visitor presses play, when `main.js` swaps in a `youtube-nocookie.com` iframe (origin allowed in `static/_headers` CSP `frame-src`). Without JS it is a plain link to the video.
+
+### `lightbox` — Click-to-zoom image
+
+**Template**: `templates/components/lightbox.html`
+
+**Syntax**: `{{ <lightbox path="images/photo.jpg" alt="Description" width={400} /> }}`
+
+| Parameter | Required | Default | Description |
+|---|---|---|---|
+| `path` | ✅ | — | Path relative to `static/`, or full `https://` URL |
+| `alt` | ✅ | — | Meaningful alt text |
+| `width` | ❌ | `0` | Max thumbnail width in px, as an expression (`width={400}`); height is derived |
+| `class` | ❌ | `""` | Extra class(es) on the link |
+
+**How it works**: Renders `<a class="lightbox-thumbnail"><img></a>`; `main.js` opens the full image in the lightbox dialog. Output is a single line so it nests inside `gallery`. A standalone lightbox is centered.
+
+### `gallery` — Responsive image grid
+
+**Template**: `templates/components/gallery.html`
+
+**Syntax** (block):
+```markdown
+{% <gallery> %}
+{{ <lightbox path="images/a.jpg" alt="First" /> }}
+{{ <lightbox path="images/b.jpg" alt="Second" /> }}
+{% </gallery> %}
+```
+
+**How it works**: Wraps the body in a 2-column `.image-grid` (1 column on mobile; an odd last image is centered). Blank lines in the body are collapsed so Markdown does not wrap images in `<p>`.
 
 ### `icon` — Inline SVG icon
 
@@ -102,7 +133,7 @@ Your Markdown content here.
 | `name` | ✅ | — | Icon name (see list below) |
 | `class` | ❌ | `""` | Additional CSS class(es) |
 
-**Available icons**: `network`, `git-fork`, `book-text`, `code`, `at-sign`, `server`, `menu`, `x`, `search`, `home`, `arrow-down`, `arrow-up`, `moon`, `sun`, `copy`, `external-link`, `check`, `github`, `x-logo`, `linkedin`, `facebook`, `send`, `mail`, `rss`, `star`, `chevron-left`, `chevron-right`, `single-chevrons-down`, `single-chevrons-up`, `chevrons-down`, `chevrons-up`, `info`, `zap`, `alert-circle`, `alert-triangle`, `x-octagon`, `file-text`, `hash`, `map`, `copy-link`, `whatsapp`, `heart`, `calendar`, `clock`, `timer`, `enter`, `cc-logo`, `cc-by`, `cc-nc`, `cc-sa`.
+**Available icons**: `network`, `git-fork`, `book-text`, `code`, `at-sign`, `server`, `menu`, `x`, `search`, `home`, `arrow-down`, `arrow-up`, `moon`, `sun`, `copy`, `external-link`, `check`, `github`, `x-logo`, `linkedin`, `facebook`, `send`, `mail`, `rss`, `star`, `chevron-left`, `chevron-right`, `single-chevrons-down`, `single-chevrons-up`, `chevrons-down`, `chevrons-up`, `info`, `zap`, `alert-circle`, `alert-triangle`, `x-octagon`, `file-text`, `hash`, `map`, `copy-link`, `whatsapp`, `heart`, `calendar`, `clock`, `timer`, `enter`, `share`, `monitor`, `cc-logo`, `cc-by`, `cc-nc`, `cc-sa`.
 
 **How it works**: Renders an inline `<svg>` with `viewBox="0 0 24 24"`, `stroke="currentColor"`, and `aria-hidden="true"`. Icons inherit text color via `currentColor`.
 

@@ -11,6 +11,10 @@
 {% endif %}
 {% endfor %}
 {% endif %}
+{#- Pagefind indexes only elements marked data-pagefind-body. Zola does not expose the
+    `in_search_index` front matter to templates, so read it from the source file. -#}
+{%- set raw_src = load_data(path=page.relative_path, format="plain") %}
+{%- if raw_src is matching(pat="(?m)^in_search_index[ \t]*=[ \t]*false") %}{% set searchable = false %}{% else %}{% set searchable = true %}{% endif %}
 <article>
   {%- if page.draft %}
   <div class="draft-banner">
@@ -21,7 +25,7 @@
   {%- endif %}
   {%- if not page.extra?.menu %}
   {%- if page.title %}
-  <h1 class="article-title">{{ page.title }}</h1>
+  <h1 class="article-title" data-pagefind-meta="title">{{ page.title }}</h1>
   <div class="title-copy-url">
     <button type="button" id="title-copy-link" data-url="{{ current_url | safe }}" class="copy-url-btn"
       aria-label="Copy link to article" title="Copy link to article">
@@ -94,18 +98,22 @@
     </div>
   </div>
   {%- endif %}
-  <div class="post-content{% if is_restricted %} restricted-width{% endif %}">
+  <div class="post-content{% if is_restricted %} restricted-width{% endif %}"{% if searchable %} data-pagefind-body{% endif %}>
     {# Render parsed Markdown content as HTML #}
     {{ page.content | safe }}
 
-    <div class="post-license">
-      - Written by human, polished by AI
-      {% if page.extra?.license == "CC-BY-NC-SA-4.0" %}
-      <br>
+    {%- set footer_note = config.extra?.post_footer_note | default(value="") %}
+    {%- set show_license = page.extra?.license == "CC-BY-NC-SA-4.0" %}
+    {%- if footer_note or show_license %}
+    <div class="post-license" data-pagefind-ignore>
+      {% if footer_note %}- {{ footer_note }}{% endif %}
+      {% if show_license %}
+      {% if footer_note %}<br>{% endif %}
       - This post is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank"
         rel="noopener noreferrer">CC BY-NC-SA 4.0</a>
       {% endif %}
     </div>
+    {%- endif %}
   </div>
 
   {% set show_upvote = false %}
@@ -129,6 +137,10 @@
   <div class="share-block{% if is_restricted %} restricted-width{% endif %}">
     <span class="share-label">Worth sharing?</span>
     <div class="share-icons">
+      <button type="button" class="share-icon share-native" data-share-title="{{ page.title }}"
+        data-share-url="{{ current_url }}" aria-label="Share" title="Share" hidden>
+        {{ <icon name="share" /> }}
+      </button>
       <button type="button" id="social-copy-link" data-url="{{ current_url }}" class="share-icon" aria-label="Copy link"
         title="Copy link">
         {{
@@ -159,8 +171,8 @@
         {{
         <icon name="send" /> }}
       </a>
-      <a href="mailto:?subject={{ page.title | urlencode }}&body={{ current_url | urlencode }}" target="_blank"
-        rel="noopener noreferrer" class="share-icon" aria-label="Share via Email">
+      <a href="mailto:?subject={{ page.title | urlencode }}&body={{ current_url | urlencode }}"
+        class="share-icon" aria-label="Share via Email">
         {{
         <icon name="mail" /> }}
       </a>
@@ -177,6 +189,55 @@
     {%- endfor %}
   </div>
   {%- endif %}
+
+  {#- Related posts: pages sharing tags with this one in the same section taxonomy,
+      ranked by number of shared tags, then date. The first tag of each taxonomy is
+      the section name (shared by every page), so it is skipped. -#}
+  {%- set related_limit = config.extra?.related_posts | default(value=0) %}
+  {%- set_global related = [] %}
+  {%- if related_limit > 0 and page.taxonomies %}
+    {%- set_global rel_pages = [] %}
+    {%- for tax_name, terms in page.taxonomies %}
+      {%- for term in terms %}
+        {%- if not loop.first %}
+          {%- set rel_term = get_taxonomy_term(kind=tax_name, term=term, required=false) %}
+          {%- if rel_term %}{% set_global rel_pages = [...rel_pages, ...rel_term.pages] %}{% endif %}
+        {%- endif %}
+      {%- endfor %}
+    {%- endfor %}
+    {%- set_global rel_seen = [page.permalink] %}
+    {%- set_global rel_scored = [] %}
+    {%- for p in rel_pages %}
+      {%- if p.permalink not in rel_seen %}
+        {%- set_global rel_seen = [...rel_seen, p.permalink] %}
+        {%- set_global rel_count = 0 %}
+        {%- for q in rel_pages %}{% if q.permalink == p.permalink %}{% set_global rel_count = rel_count + 1 %}{% endif %}{% endfor %}
+        {%- if rel_count < 10 %}{% set rel_score = "0" ~ rel_count %}{% else %}{% set rel_score = "" ~ rel_count %}{% endif %}
+        {%- set_global rel_scored = [...rel_scored, rel_score ~ "||" ~ p.date ~ "||" ~ p.permalink ~ "||" ~ p.title] %}
+      {%- endif %}
+    {%- endfor %}
+    {%- set rel_sorted = rel_scored | sort | reverse %}
+    {%- set_global related = rel_sorted[:related_limit] %}
+  {%- endif %}
+
+  {% if related | length > 0 %}
+  <aside class="related-posts{% if is_restricted %} restricted-width{% endif %}" aria-labelledby="related-posts-title">
+    <h2 id="related-posts-title" class="tags-label related-posts-title">Related Reading</h2>
+    <ul class="blog-posts">
+      {%- for r in related %}
+      {%- set parts = r | split(pat="||") %}
+      <li>
+        <span>
+          {%- if parts[1] %}
+          <time datetime='{{ parts[1] | date(format="%Y-%m-%dT%H:%M:%S%z") }}'>{{ parts[1] | date(format=config.extra.date_format) }}</time>
+          {%- endif %}
+        </span>
+        <span class="post-title-wrapper"><a href="{{ parts[2] }}">{{ parts[3] }}</a></span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </aside>
+  {% endif %}
 
   {% if page.lower or page.higher %}
   <div class="post-navigation{% if is_restricted %} restricted-width{% endif %}">
