@@ -124,22 +124,18 @@ Use the custom `img_caption` shortcode to beautifully display an image with a ca
 {{ <img_caption path="/images/sample-image.jpeg" caption="This is a profile picture with a caption." /> }}
 
 ### Method C: Lightbox Image (Click to Zoom)
-If you want the user to be able to click the image and view it in a full-screen overlay (lightbox), use this raw HTML snippet:
+If you want the user to be able to click the image and view it in a full-screen overlay (lightbox), use the `lightbox` shortcode. The optional `width` (written as `{400}`) caps the thumbnail size; a lone lightbox image is centered automatically:
 
-<div class="text-center">
-<a href="/images/sample-image.jpeg" class="lightbox-thumbnail" data-featherlight="image">
-    <img src="/images/sample-image.jpeg" alt="Profile Picture" width="400">
-</a>
-</div>
+{{ <lightbox path="/images/sample-image.jpeg" alt="Profile Picture" width={400} /> }}
 
 ### Method D: Image Grid (Side-by-Side Images)
-When you have multiple related images (like progress shots of a homelab build or multiple dashboard screenshots), stacking them vertically takes up too much space. The `image-grid` class creates a responsive 2-column grid that automatically handles spacing and scales down to a single column on mobile. It even gracefully centers the last image if there is an odd number of photos!
+When you have multiple related images (like progress shots of a homelab build or multiple dashboard screenshots), stacking them vertically takes up too much space. The `gallery` shortcode wraps `lightbox` images in a responsive 2-column grid that automatically handles spacing and scales down to a single column on mobile. It even gracefully centers the last image if there is an odd number of photos!
 
-<div class="image-grid">
-<a href="/images/sample-image.jpeg" class="lightbox-thumbnail"><img src="/images/sample-image.jpeg" alt="Sample grid image 1"></a>
-<a href="/images/sample-image.jpeg" class="lightbox-thumbnail"><img src="/images/sample-image.jpeg" alt="Sample grid image 2"></a>
-<a href="/images/sample-image.jpeg" class="lightbox-thumbnail"><img src="/images/sample-image.jpeg" alt="Sample grid image 3 centered"></a>
-</div>
+{% <gallery> %}
+{{ <lightbox path="/images/sample-image.jpeg" alt="Sample grid image 1" /> }}
+{{ <lightbox path="/images/sample-image.jpeg" alt="Sample grid image 2" /> }}
+{{ <lightbox path="/images/sample-image.jpeg" alt="Sample grid image 3 centered" /> }}
+{% </gallery> %}
 
 ## 9. Media Embeds (Maps & YouTube)
 
@@ -152,8 +148,8 @@ You can directly embed custom Google Maps or My Maps using the standard HTML ifr
 There are two primary ways to embed YouTube videos that are used across the site.
 
 #### Method A: Native Embed (Zola Shortcode)
-Use the custom `youtube` shortcode to embed the full interactive iframe directly into the post:
-{{ <youtube id="dQw4w9WgXcQ" /> }}
+Use the custom `youtube` shortcode for a click-to-load player (nothing loads from YouTube until the reader presses play):
+{{ <youtube id="dQw4w9WgXcQ" title="Sample video" /> }}
 
 #### Method B: Lightweight Image Link
 For better page-load performance, you can use a thumbnail image that links out to the video instead of loading an iframe:

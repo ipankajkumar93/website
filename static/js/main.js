@@ -1,62 +1,46 @@
 // ── Helpers ──────────────────────────────────────────────────────────
 
 // ── Theme Toggle ────────────────────────────────────────────────────
-// main.js loads synchronously at the end of <body> so the DOM is fully
-// available here. The icon is updated eagerly (before DOMContentLoaded)
-// so the correct sun/moon icon renders without waiting for later init.
+// main.js loads synchronously at the end of <body>, so the DOM is ready.
+// theme.js has already set data-theme (resolved) and data-theme-pref
+// ("light" | "dark" | "system"). The button cycles light → dark → system.
 const themeToggle = document.querySelector('.theme-toggle');
 
 if (themeToggle) {
-    const activeTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+    const root = document.documentElement;
+    const systemQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const THEME_COLORS = { dark: '#0C0A09', light: '#FAF9F7' };
+    const NEXT_PREF = { light: 'dark', dark: 'system', system: 'light' };
+    const PREF_LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
 
-    // Sync aria-checked to the actual theme on load (not hardcoded in HTML)
-    themeToggle.setAttribute('aria-checked', activeTheme === 'dark' ? 'true' : 'false');
-    
-    const initialTooltip = activeTheme === 'dark' ? 'Lights On' : 'Lights Off';
-    themeToggle.setAttribute('title', initialTooltip);
-    themeToggle.setAttribute('aria-label', initialTooltip);
+    const getPref = () => {
+        const pref = root.getAttribute('data-theme-pref');
+        return pref === 'light' || pref === 'dark' ? pref : 'system';
+    };
+    const resolve = (pref) => (pref === 'system' ? (systemQuery.matches ? 'light' : 'dark') : pref);
 
-    themeToggle.addEventListener('click', function () {
-        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        const theme = isDark ? 'light' : 'dark';
-
-        document.body.classList.add('theme-transition');
-
-        // Force a reflow so the browser commits the transition styles BEFORE
-        // we flip the color variables.  Without this, the browser can batch
-        // the classList change and the data-theme change into a single style
-        // recalculation, causing some elements (e.g. TOC borders) to snap
-        // instead of transitioning.
-        void document.body.offsetHeight;
-
-        themeToggle.setAttribute('aria-checked', isDark ? 'false' : 'true');
-
-        const newTooltip = theme === 'dark' ? 'Lights On' : 'Lights Off';
-        if (themeToggle.hasAttribute('data-title')) {
-            themeToggle.setAttribute('data-title', newTooltip);
-        } else {
-            themeToggle.setAttribute('title', newTooltip);
-        }
-        themeToggle.setAttribute('aria-label', newTooltip);
-
+    const updateLabel = (pref) => {
+        const label = `Theme: ${PREF_LABELS[pref]} (switch to ${PREF_LABELS[NEXT_PREF[pref]]})`;
+        themeToggle.setAttribute(themeToggle.hasAttribute('data-title') ? 'data-title' : 'title', label);
+        themeToggle.setAttribute('aria-label', label);
         const activeTooltip = document.querySelector('.custom-tooltip.visible');
-        if (activeTooltip && (activeTooltip.textContent === 'Lights On' || activeTooltip.textContent === 'Lights Off' || activeTooltip.textContent === 'Toggle Dark Mode')) {
-            activeTooltip.textContent = newTooltip;
-        }
+        if (activeTooltip?.textContent.startsWith('Theme')) activeTooltip.textContent = label;
+    };
 
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
+    // Apply a preference: resolved theme, browser chrome color, favicons.
+    const applyTheme = (pref) => {
+        const theme = resolve(pref);
+        root.setAttribute('data-theme', theme);
+        root.setAttribute('data-theme-pref', pref);
 
-        // Sync the status-bar / browser chrome color with the active theme.
-        // We update both media-prefixed <meta name="theme-color"> tags so
-        // Android Chrome picks the right one regardless of the OS dark-mode setting.
-        const themeColors = { dark: '#0C0A09', light: '#FAF9F7' };
-        document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
-            const mediaDark = meta.media && meta.media.includes('dark');
-            meta.content = mediaDark ? themeColors.dark : themeColors.light;
+        // For an explicit choice, force both media-scoped theme-color tags to
+        // that color; for "system", restore each tag to its own scheme.
+        document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+            const metaScheme = meta.media?.includes('dark') ? 'dark' : 'light';
+            meta.content = THEME_COLORS[pref === 'system' ? metaScheme : theme];
         });
 
-        // Update favicon to match the new theme
         const svgFavicon = document.getElementById('svg-favicon');
         if (svgFavicon) {
             svgFavicon.href = theme === 'dark' ? (svgFavicon.dataset.darkHref || '/favicon-light.svg') : (svgFavicon.dataset.lightHref || '/favicon-light.svg');
@@ -65,8 +49,46 @@ if (themeToggle) {
         if (icoFavicon) {
             icoFavicon.href = theme === 'dark' ? (icoFavicon.dataset.darkHref || '/favicon-light.ico') : (icoFavicon.dataset.lightHref || '/favicon-light.ico');
         }
+        updateLabel(pref);
+    };
 
+    // Animate a theme change: View Transitions where supported, otherwise
+    // the opt-in .theme-transition color fade. Reduced motion: instant.
+    const changeTheme = (pref) => {
+        const willChange = resolve(pref) !== root.getAttribute('data-theme');
+        if (!willChange || reducedMotionQuery.matches) {
+            applyTheme(pref);
+            return;
+        }
+        if (typeof document.startViewTransition === 'function') {
+            document.startViewTransition(() => applyTheme(pref));
+            return;
+        }
+        document.body.classList.add('theme-transition');
+        // Force a reflow so transition styles are committed before the
+        // color variables flip (otherwise some elements snap).
+        void document.body.offsetHeight;
+        applyTheme(pref);
         setTimeout(() => document.body.classList.remove('theme-transition'), 500);
+    };
+
+    applyTheme(getPref());
+
+    themeToggle.addEventListener('click', () => {
+        const pref = NEXT_PREF[getPref()];
+        try {
+            if (pref === 'system') {
+                localStorage.removeItem('theme');
+            } else {
+                localStorage.setItem('theme', pref);
+            }
+        } catch (e) {}
+        changeTheme(pref);
+    });
+
+    // Follow live OS theme changes while in "system" mode.
+    systemQuery.addEventListener('change', () => {
+        if (getPref() === 'system') changeTheme('system');
     });
 }
 
@@ -637,6 +659,43 @@ document.addEventListener('DOMContentLoaded', function () {
         // Insert it at the very beginning of the heading
         heading.insertBefore(copyBtn, heading.firstChild);
     });
+
+    // ── YouTube Facade ────────────────────────────────────────────────
+    // Swap the click-to-load placeholder for the privacy-enhanced iframe.
+    document.addEventListener('click', (e) => {
+        const facade = e.target.closest('.youtube-facade');
+        if (!facade) return;
+        const id = facade.dataset.youtubeId ?? '';
+        if (!/^[\w-]{6,20}$/.test(id)) return; // unexpected id: follow the plain link instead
+        e.preventDefault();
+        const iframe = document.createElement('iframe');
+        iframe.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`;
+        iframe.title = facade.dataset.youtubeTitle || 'YouTube video';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+        iframe.allowFullscreen = true;
+        facade.replaceWith(iframe);
+        iframe.focus();
+    });
+
+    // ── Native Web Share ──────────────────────────────────────────────
+    // Revealed only where navigator.share exists; the per-network buttons
+    // stay as the fallback everywhere else.
+    const nativeShare = document.querySelector('.share-native');
+    if (nativeShare && typeof navigator.share === 'function') {
+        nativeShare.hidden = false;
+        nativeShare.addEventListener('click', async () => {
+            const shareData = {
+                title: nativeShare.dataset.shareTitle || document.title,
+                url: nativeShare.dataset.shareUrl || window.location.href,
+            };
+            if (navigator.canShare && !navigator.canShare(shareData)) return;
+            try {
+                await navigator.share(shareData);
+            } catch (err) {
+                if (err.name !== 'AbortError') console.error('Share failed:', err);
+            }
+        });
+    }
 
     // Copy link logic for social share and article title
     const copyLinks = document.querySelectorAll('#social-copy-link, #title-copy-link');

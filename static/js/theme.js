@@ -1,21 +1,25 @@
-(function () {
-    const stored = localStorage.getItem('theme');
-    let theme;
-    if (stored === 'light' || stored === 'dark') {
-        theme = stored;
-    } else {
+// Runs synchronously in <head> to set the theme before first paint (no FOUC).
+// Preference ("light" | "dark" | "system") lives in localStorage under "theme";
+// a missing value means "system", which follows the OS setting live.
+(() => {
+    const root = document.documentElement;
+
+    let stored = null;
+    try {
+        stored = localStorage.getItem('theme');
+    } catch (e) {}
+    const pref = stored === 'light' || stored === 'dark' ? stored : 'system';
+
+    let theme = pref;
+    if (pref === 'system') {
         try {
-            const mq = window.matchMedia('(prefers-color-scheme: light)');
-            theme = mq.matches ? 'light' : 'dark';
+            theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
         } catch (e) {
             theme = 'dark';
         }
     }
-    document.documentElement.setAttribute('data-theme', theme);
-    // Only write to localStorage if the value has changed (avoids redundant writes)
-    if (stored !== theme) {
-        localStorage.setItem('theme', theme);
-    }
+    root.setAttribute('data-theme', theme);
+    root.setAttribute('data-theme-pref', pref);
 
     // Swap favicons based on resolved theme (Chrome ignores media on <link rel="icon">)
     try {
@@ -29,4 +33,3 @@
         }
     } catch (e) {}
 })();
-

@@ -17,7 +17,7 @@ You audit non-content source files (`templates/`, `static/`, `functions/`, `scri
 
 ### 1. Hard Rules — No Inline Anything (`GEMINI.md` §1)
 - Search `templates/` for `style=`, `<style`, `on[a-z]+=`, `javascript:`, or inline `<script>` tags.
-- Only non-executable JSON blocks `<script type="application/ld+json">` and `<script id="search-data" type="application/json">` are permitted inline.
+- Only non-executable JSON-LD blocks `<script type="application/ld+json">` are permitted inline (search data is served from `/search-data.json`).
 
 ### 2. CSS, Fonts & Accessibility (`static/styles/main.css`, `static/styles/fonts.css`, `accessibility` & `build-and-verify` skills)
 - Verify `@layer tokens, reset, base, components, utilities;` order at the top of `main.css`.
@@ -28,8 +28,8 @@ You audit non-content source files (`templates/`, `static/`, `functions/`, `scri
 - Flag banned CSS: `@import`, `!important` outside `@layer utilities`, float-based layouts/clearfix hacks, unnecessary vendor prefixes, ID styling selectors (`#id {}`), and `px` font sizes on body text.
 - Verify mobile breakpoints (`1024.98px`, `768px`, `600px`, `480px`), zero horizontal overflow down to `360px`, and `>= 44×44px` tap targets for interactive controls on mobile (`<= 1024.98px`).
 
-### 3. First-Party JavaScript (`static/js/*.js` excluding `mermaid.min.js` & `static/katex/`, plus `functions/`)
-- Across `analytics.js`, `katex-init.js`, `main.js`, `mermaid-init.js`, `search.js`, `search-loader.js`, `theme.js`, `upvote-client.js`, `alias-redirect.js`, and `functions/`, flag `var`, `document.write`, `eval(`, `new Function`, `.substr(`, `escape(`, `unescape(`, `execCommand`, `XMLHttpRequest`, `unload`, `innerHTML` with dynamic data, `setAttribute('style'`, direct `el.style.x = ...` (only `el.style.setProperty('--x', ...)` is allowed), or UA sniffing.
+### 3. First-Party JavaScript (`static/js/*.js` excluding `static/js/mermaid/` & `static/katex/`, plus `functions/`)
+- Across `analytics.js`, `katex-init.js`, `main.js`, `mermaid-init.js`, `search.js`, `theme.js`, `upvote-client.js`, `alias-redirect.js`, and `functions/`, flag `var`, `document.write`, `eval(`, `new Function`, `.substr(`, `escape(`, `unescape(`, `execCommand`, `XMLHttpRequest`, `unload`, `innerHTML` with dynamic data, `setAttribute('style'`, direct `el.style.x = ...` (only `el.style.setProperty('--x', ...)` is allowed), or UA sniffing.
 
 ### 4. Tera Templates & Shortcodes (`templates/`, `shortcodes` & `accessibility` skills)
 - Verify semantic landmarks (`<header>`, `<nav>`, `<main>`, `<article>`, `<footer>`), accessible names on interactive controls, `aria-hidden="true"` on decorative icons, and `<button>` for actions vs `<a>` for navigation.
@@ -48,7 +48,7 @@ You audit non-content source files (`templates/`, `static/`, `functions/`, `scri
 
 ### 7. Python & Build Scripts (`scripts/`, `bin/build.sh`, `Makefile`, `build-and-verify` skill)
 - Verify PEP 723 metadata, Python 3.11+ type hints, `pathlib.Path` (no `os.path`), `datetime.now(UTC)` (never `utcnow()`), no bare `except:`, `shell=True` with user input, or mutable defaults, and modern Pillow APIs (`Image.Resampling.LANCZOS`, `textbbox`/`textlength`, never `Image.ANTIALIAS` or `ImageDraw.textsize`).
-- Verify `bin/build.sh` pinned Zola version (`0.23.6`) matches installed `zola --version` and `Makefile` / `bin/build.sh` preserve post-build steps (`generate_og_images.py`, `copy_md_files.py`, `llms.txt` / `llms-full.txt` rename).
+- Verify `bin/build.sh` pinned Zola version (`0.23.6`) matches installed `zola --version` and `Makefile` / `bin/build.sh` preserve post-build steps (`generate_og_images.py`, `copy_md_files.py`, `llms.txt` / `llms-full.txt` / `search-data.json` flatten step, then `pagefind --site public`), and pinned uv/Zola/Pagefind downloads are SHA-256 verified.
 
 ## Output Format
 

@@ -17,7 +17,7 @@
     <!-- Main Pages -->
     {% for page in root.pages %}
         {% set page_path = page.relative_path %}
-        {% if page_path == "llms/index.md" or page_path == "llms-full/index.md" %}
+        {% if page_path in ["llms/index.md", "llms-full/index.md", "search-data/index.md"] %}
             {% continue %}
         {% endif %}
         {% set_global badge_name = "" %}
