@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /search_index.en.js
-Disallow: /elasticlunr.min.js
+Disallow: /pagefind/
+Disallow: /search-data.json
 
 Sitemap: https://example.com/sitemap.xml
 LLMs: https://example.com/llms.txt

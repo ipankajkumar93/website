@@ -14,10 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 def parse_frontmatter(content: str) -> dict:
     match = re.match(r"^\+\+\+\s*\n(.*?)\n\+\+\+", content, re.DOTALL)
@@ -47,6 +44,11 @@ def copy_md_files():
         
         # Skip drafts
         if fm.get("draft") == True:
+            continue
+
+        # Skip non-HTML outputs (e.g. path = "llms.txt", "search-data.json"):
+        # they are machine files themselves, so a Markdown mirror is pointless.
+        if Path(str(fm.get("path", ""))).suffix:
             continue
             
         slug = fm.get("slug")

@@ -222,44 +222,13 @@
 
 @layer base {
     html {
-        font-size: 16px;
+        font-size: 100%;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
         scroll-behavior: smooth;
         scrollbar-gutter: stable;
         background-color: var(--color-bg);
         scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-    }
-
-    /* --------------------------------------------------------------------------
-   Custom Scrollbars (Site-wide)
-   -------------------------------------------------------------------------- */
-    ::-webkit-scrollbar {
-        width: 12px;
-        height: 12px;
-    }
-
-    ::-webkit-scrollbar-track {
-        background: var(--scrollbar-track);
-    }
-
-    ::-webkit-scrollbar-thumb {
-        background-color: var(--scrollbar-thumb);
-        border-radius: var(--radius-full);
-        border: 3px solid transparent;
-        background-clip: padding-box;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-        background-color: var(--scrollbar-thumb-hover);
-    }
-
-    ::-webkit-scrollbar-thumb:active {
-        background-color: var(--scrollbar-thumb-hover);
-    }
-
-    ::-webkit-scrollbar-corner {
-        background: transparent;
     }
 
     body {
@@ -300,17 +269,6 @@
     }
 
     /* Screen-reader-only utility - visually hidden but announced by AT */
-    .sr-only {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-        border: 0;
-    }
 
 
     /* --------------------------------------------------------------------------
@@ -749,13 +707,15 @@
         height: 20px;
     }
 
-    html[data-theme="dark"] .theme-toggle .theme-icon-light,
-    html[data-theme="light"] .theme-toggle .theme-icon-dark {
+    /* The icon shows the current preference: sun (light), moon (dark), monitor (system). */
+    .theme-toggle .theme-icon {
         display: none;
     }
 
-    html[data-theme="dark"] .theme-toggle .theme-icon-dark,
-    html[data-theme="light"] .theme-toggle .theme-icon-light {
+    html[data-theme-pref="light"] .theme-toggle .theme-icon[data-for="light"],
+    html[data-theme-pref="dark"] .theme-toggle .theme-icon[data-for="dark"],
+    html[data-theme-pref="system"] .theme-toggle .theme-icon[data-for="system"],
+    html:not([data-theme-pref]) .theme-toggle .theme-icon[data-for="system"] {
         display: inline-flex;
     }
 
@@ -909,56 +869,14 @@
         padding: var(--space-sm);
         max-height: calc(70vh - 80px);
         scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-
-    .search-results::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    .search-results::-webkit-scrollbar-track {
-        background: transparent;
-        margin: 4px 0;
-    }
-
-    .search-results::-webkit-scrollbar-thumb {
-        background-color: var(--scrollbar-thumb);
-        border-radius: var(--radius-full);
-    }
-
-    .search-results::-webkit-scrollbar-thumb:hover {
-        background-color: var(--scrollbar-thumb-hover);
-    }
-
-    .search-results::-webkit-scrollbar-thumb:active {
-        background-color: var(--scrollbar-thumb-hover);
+        scrollbar-width: thin;
     }
 
     .toc-inner {
         max-height: calc(100vh - 12rem);
         overflow-y: hidden;
         scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-
-    .toc-inner::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    .toc-inner::-webkit-scrollbar-track {
-        background: transparent;
-        margin: 4px 0;
-    }
-
-    .toc-inner::-webkit-scrollbar-thumb {
-        background-color: var(--scrollbar-thumb);
-        border-radius: var(--radius-full);
-    }
-
-    .toc-inner::-webkit-scrollbar-thumb:hover {
-        background-color: var(--scrollbar-thumb-hover);
-    }
-
-    .toc-inner::-webkit-scrollbar-thumb:active {
-        background-color: var(--scrollbar-thumb-hover);
+        scrollbar-width: thin;
     }
 
     /* Let the inner scroll when open */
@@ -1027,13 +945,21 @@
         color: var(--color-link);
     }
 
+    /* Two-line clamp so the highlighted match in the snippet stays visible on
+       narrow screens. line-clamp still requires the -webkit- box model. */
     .search-result-desc {
         font-size: var(--font-size-xs);
         color: var(--color-text-muted);
         line-height: 1.4;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+    }
+
+    .search-result-item mark {
+        padding: 0;
     }
 
     .search-modal-footer {
@@ -1249,7 +1175,7 @@
         margin: -1px;
         padding: 0;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
         white-space: nowrap;
         border: 0;
     }
@@ -1291,6 +1217,11 @@
         gap: var(--space-sm);
         flex-wrap: wrap;
         justify-content: center;
+    }
+
+    /* .share-icon sets display:flex, which would override the [hidden] UA style */
+    .share-icon[hidden] {
+        display: none;
     }
 
     .share-label {
@@ -1676,7 +1607,6 @@
         font-size: var(--step-5);
         margin-bottom: var(--space-lg);
         text-align: center;
-        word-break: break-word;
         overflow-wrap: break-word;
     }
 
@@ -2042,6 +1972,17 @@
         margin-bottom: 0;
     }
 
+    /* Related posts (page.html): reuses the .blog-posts list styling */
+    .related-posts {
+        margin-top: var(--space-2xl);
+    }
+
+    .related-posts-title {
+        font-family: var(--font-body);
+        line-height: var(--line-height-body);
+        margin-block: 0 var(--space-sm);
+    }
+
     .tags.no-nav {
         border-bottom: none;
         padding-bottom: 0;
@@ -2181,30 +2122,7 @@
         border-radius: 0;
         overflow-x: auto;
         scrollbar-color: var(--scrollbar-thumb) transparent;
-    }
-
-    /* Custom Scrollbar for Code Blocks */
-    pre code::-webkit-scrollbar {
-        height: 8px;
-        width: 8px;
-    }
-
-    pre code::-webkit-scrollbar-track {
-        background: transparent;
-        border-radius: var(--radius-full);
-    }
-
-    pre code::-webkit-scrollbar-thumb {
-        background-color: var(--scrollbar-thumb);
-        border-radius: var(--radius-full);
-    }
-
-    pre code::-webkit-scrollbar-thumb:hover {
-        background-color: var(--scrollbar-thumb-hover);
-    }
-
-    pre code::-webkit-scrollbar-thumb:active {
-        background-color: var(--scrollbar-thumb-hover);
+        scrollbar-width: thin;
     }
 
     /* Optional soft-wrapping enabled via config/frontmatter */
@@ -2563,6 +2481,16 @@
 
     .lightbox-thumbnail {
         cursor: zoom-in;
+    }
+
+    /* A standalone `lightbox` shortcode renders as the only child of a paragraph: center it. */
+    .post-content p:has(> .lightbox-thumbnail:only-child) {
+        text-align: center;
+    }
+
+    .post-content .lightbox-thumbnail img {
+        max-width: 100%;
+        height: auto;
     }
 
     @keyframes fadeIn {
@@ -2949,12 +2877,76 @@
    -------------------------------------------------------------------------- */
     .youtube-embed {
         position: relative;
-        padding-bottom: 56.25%;
-        height: 0;
+        aspect-ratio: 16 / 9;
         overflow: hidden;
         margin: var(--space-xl) 0;
         border-radius: var(--radius-md);
         box-shadow: var(--shadow-md);
+        background-color: var(--color-bg-subtle);
+    }
+
+    /* Click-to-load facade (templates/components/youtube.html) */
+    .youtube-facade {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--color-text);
+        text-decoration: none;
+        background: linear-gradient(135deg, var(--color-bg-subtle), var(--color-accent-subtle));
+    }
+
+    .youtube-facade img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .youtube-facade-title {
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline: 0;
+        padding: var(--space-sm) var(--space-md);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        color: var(--color-text);
+        background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .youtube-play {
+        position: relative;
+        display: inline-flex;
+        transition: transform var(--transition-fast);
+    }
+
+    .youtube-play-bg {
+        fill: var(--color-text);
+        fill-opacity: 0.85;
+        transition: fill var(--transition-fast);
+    }
+
+    .youtube-play-icon {
+        fill: var(--color-bg);
+    }
+
+    .youtube-facade:hover .youtube-play-bg,
+    .youtube-facade:focus-visible .youtube-play-bg {
+        fill: var(--color-accent);
+        fill-opacity: 1;
+    }
+
+    .youtube-facade:hover .youtube-play {
+        transform: scale(1.08);
+    }
+
+    .youtube-facade:focus-visible {
+        outline: 3px solid var(--color-accent);
+        outline-offset: -3px;
     }
 
     .youtube-embed iframe {
@@ -4364,7 +4356,7 @@
         padding: 0;
         margin: -1px;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
+        clip-path: inset(50%);
         white-space: nowrap;
         border: 0;
     }

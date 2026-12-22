@@ -19,12 +19,13 @@ description: "Use when updating SEO metadata, JSON-LD structured data, Open Grap
 | Output | Source | Template/Script | Notes |
 |---|---|---|---|
 | **OG + Twitter tags** | `config.toml`, page front matter | `templates/og.html` (included in `base.html`) | Auto-generated for all pages |
-| **JSON-LD** | Same as above | Inside `templates/og.html` | `BlogPosting` for posts/travel, `Article` for RTD, `WebSite` for others |
+| **JSON-LD** | Same as above | Inside `templates/og.html` | `BlogPosting` for posts/travel, `Article` for RTD, `WebSite` for others; Person `sameAs` from `contact/index.md` profile URLs; `BreadcrumbList` for pages and non-root sections |
 | **llms.txt** | `content/llms/index.md` | `templates/llms.html` → post-build rename | Index of published content with .md links |
 | **llms-full.txt** | `content/llms-full/index.md` | `templates/llms-full.html` → post-build rename | Full corpus inline |
 | **Markdown source** | All non-draft content | `scripts/copy_md_files.py` | Copies raw .md to `public/<slug>/<slug>.md` with UTF-8 BOM |
 | **Atom feeds** | Section `_index.md` with `generate_feeds = true` | Zola built-in `atom.xml` template | Root + per-section feeds |
-| **Sitemap XML** | Zola auto-generated | Built-in | `public/sitemap.xml` |
+| **Sitemap XML** | Zola sitemap entries | `templates/sitemap.xml` (overrides built-in) | `public/sitemap.xml`; omits `search-data.json`, lists `llms*.txt` without trailing slash |
+| **search-data.json** | `content/search-data/index.md`, `projects.toml`, `services.toml`, `main_menu` | `templates/search-data.html` → post-build rename | Fetched by `search.js` on first search; not in sitemaps, OG images, or `.md` copies |
 | **Sitemap HTML** | `content/sitemap/index.md` | `templates/sitemap.html` | Human-readable sitemap page |
 | **AI directive** | Hardcoded in `base.html` | `<aside class="sr-only" data-ai-agent-directive>` | Routes AI to llms.txt |
 
@@ -58,7 +59,7 @@ Template: `templates/llms-full.html`
 
 The path trick in Makefile/build.sh (`mv public/llms.txt/index.html → public/llms.txt`) MUST be preserved. If you change `content/llms/index.md` or `content/llms-full/index.md`, ensure:
 - `path = "llms.txt"` / `path = "llms-full.txt"` remains in front matter
-- The post-build rename step in `Makefile` and `bin/build.sh` still works
+- The post-build flatten loop in `Makefile` and `bin/build.sh` still covers `llms.txt`, `llms-full.txt` and `search-data.json`
 
 ## How Markdown Source Files Work
 

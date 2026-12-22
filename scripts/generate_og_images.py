@@ -4,20 +4,17 @@
 # dependencies = ["Pillow"]
 # ///
 """
-OG Image Generator for pankaj.xyz
+OG Image Generator for zola-slate sites.
 
 Generates social preview images for blog posts that don't have a custom og_preview_img.
-Uses the blog's warm terracotta aesthetic with clean, modern typography.
+Uses an indigo-blue card design with clean, modern typography.
 """
 
 import hashlib
 import json
 import re
 import sys
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 from datetime import datetime
 from pathlib import Path
 
@@ -27,8 +24,9 @@ CACHE_VERSION = 1
 
 # Configuration
 CONFIG = {
-    "author": "Pankaj Kumar",
-    "site": "pankaj.xyz",
+    # Fallbacks only: overridden at runtime by config.toml `title` and `base_url`.
+    "author": "",
+    "site": "",
     "width": 1200,
     "height": 630,
     "padding": 80,
@@ -62,6 +60,8 @@ class OGImageGenerator:
         self.output_dir = project_root / "static" / "images" / "og"
         self.cache_file = project_root / ".og_cache.json"
         self.cache = self._load_cache()
+        # Cache keys touched this run; anything else is stale and pruned on save.
+        self.seen_keys: set[str] = set()
 
         self.width = CONFIG["width"]
         self.height = CONFIG["height"]
@@ -146,6 +146,15 @@ class OGImageGenerator:
         """Save generation cache."""
         with open(self.cache_file, "w") as f:
             json.dump(self.cache, f, indent=2)
+            f.write("\n")
+
+    def prune_cache(self) -> int:
+        """Drop cache entries for images not produced this run (deleted or renamed pages)."""
+        stale = [k for k in self.cache if k not in self.seen_keys]
+        for key in stale:
+            del self.cache[key]
+        self._save_cache()
+        return len(stale)
 
     def _content_hash(self, title: str, description: str, category: str = None, date_str: str = "", read_time: int = 0) -> str:
         """Generate hash for caching."""
@@ -530,7 +539,8 @@ class OGImageGenerator:
 
                 # Check cache
                 content_hash = self._content_hash(title, description, category, date_str, read_time)
-                cache_key = str(output_path.relative_to(self.project_root))
+                cache_key = output_path.relative_to(self.project_root).as_posix()
+                self.seen_keys.add(cache_key)
 
                 if output_path.exists() and self.cache.get(cache_key) == content_hash:
                     skipped_cached += 1
@@ -555,7 +565,8 @@ class OGImageGenerator:
         
         # Check cache
         content_hash = self._content_hash(title, description, "home", "", 0)
-        cache_key = str(output_path.relative_to(self.project_root))
+        cache_key = output_path.relative_to(self.project_root).as_posix()
+        self.seen_keys.add(cache_key)
 
         if output_path.exists() and self.cache.get(cache_key) == content_hash:
             return 0, 1
@@ -587,7 +598,7 @@ class OGImageGenerator:
                 pages.append((subdir.name, index_md))
                 continue
             page_md = subdir / "index.md"
-            if page_md.exists() and subdir.name not in ("llms", "llms-full"):
+            if page_md.exists() and subdir.name not in ("llms", "llms-full", "search-data"):
                 pages.append((subdir.name, page_md))
 
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -610,7 +621,8 @@ class OGImageGenerator:
             output_path = self.output_dir / f"{cat_name}.png"
 
             content_hash = self._content_hash(title, description, cat_name, "", 0)
-            cache_key = str(output_path.relative_to(self.project_root))
+            cache_key = output_path.relative_to(self.project_root).as_posix()
+            self.seen_keys.add(cache_key)
 
             if output_path.exists() and self.cache.get(cache_key) == content_hash:
                 skipped += 1
@@ -634,11 +646,14 @@ def main():
     lp_gen, lp_cached = generator.process_landing_pages()
     generated, skipped_custom, skipped_cached = generator.process_posts()
 
+    pruned = generator.prune_cache()
+
     total_gen = generated + home_gen + lp_gen
     total_cached = skipped_cached + home_cached + lp_cached
 
     print(
-        f"Done: {total_gen} generated, {skipped_custom} have custom images, {total_cached} cached"
+        f"Done: {total_gen} generated, {skipped_custom} have custom images, "
+        f"{total_cached} cached, {pruned} stale cache entries pruned"
     )
 
 

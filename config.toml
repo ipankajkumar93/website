@@ -8,7 +8,7 @@ description = "A standard template for your personal website."
 
 compile_sass = false
 minify_html = false
-build_search_index = true
+build_search_index = false # Search uses Pagefind (built after zola build); see bin/build.sh
 generate_feeds = true
 feed_filenames = ["atom.xml"] # default template
 
@@ -19,11 +19,6 @@ taxonomies = [
   {name = "rtd_tags", feed = true},
   {name = "post_tags", feed = true},
 ]
-
-# Search Configuration
-
-[search]
-index_format = "elasticlunr_javascript"
 
 # Markdown & Rendering
 
@@ -55,6 +50,8 @@ brand = "~/johndoe"      # Used as the logo name in the header
 favicon = "/favicon-light.svg"
 date_format = "%d %b, %Y"
 wrap_code = false
+post_footer_note = "Written by human, polished by AI" # Shown under each article; set to "" to hide
+related_posts = 3        # Number of related posts (by shared tags) shown under articles; 0 disables
 
 # Section configurations
 
