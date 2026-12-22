@@ -11,29 +11,6 @@
     <link rel="apple-touch-icon" sizes="152x152" href="{{ get_url(path='icons/icon-152x152.png', trailing_slash=false, cachebust=true) | safe }}">
     <link rel="apple-touch-icon" sizes="167x167" href="{{ get_url(path='icons/icon-167x167.png', trailing_slash=false, cachebust=true) | safe }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ get_url(path='icons/icon-180x180.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- Apple Splash Screens (Startup Images) -->
-    <!-- iPhone 16 Pro Max -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 16 Pro -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 16 Plus / 15 Plus / 15 Pro Max / 14 Pro Max -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 16 / 15 / 15 Pro / 14 Pro -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 14 Plus / 13 Pro Max / 12 Pro Max -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 14 / 13 Pro / 13 / 12 Pro / 12 -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPhone 13 mini / 12 mini -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPad Pro 12.9" -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPad Pro 11" / Air 4 -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPad Air / iPad (10th gen) -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
-    <!-- iPad mini -->
-    <link rel="apple-touch-startup-image" media="screen and (device-width: 744px) and (device-height: 1133px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="{{ get_url(path='icons/icon-512x512.png', trailing_slash=false, cachebust=true) | safe }}">
     <meta name="theme-color" content="#0C0A09" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#FAF9F7" media="(prefers-color-scheme: light)">
     <meta name="mobile-web-app-capable" content="yes">
@@ -64,10 +41,9 @@
     {% if page -%}
     <link rel="alternate" type="text/markdown" title="Markdown Source" href="{{ page.permalink | safe }}{{ page.slug }}.md">
     {% endif -%}
+    {#- Preload only faces used above the fold (body, UI mono, latin display). Italic and latin-ext subsets load on demand via unicode-range. #}
     <link rel="preload" href="{{ get_url(path="fonts/geist-variable-latin.woff2", trailing_slash=false) | safe }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ get_url(path="fonts/jetbrains-mono-variable-latin.woff2", trailing_slash=false) | safe }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ get_url(path="fonts/jetbrains-mono-italic-variable-latin.woff2", trailing_slash=false) | safe }}" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="{{ get_url(path="fonts/instrument_3.woff2", trailing_slash=false) | safe }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ get_url(path="fonts/instrument_4.woff2", trailing_slash=false) | safe }}" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="{{ get_url(path="styles/fonts.css", trailing_slash=false, cachebust=true) | safe }}">
     <link rel="stylesheet" href="{{ get_url(path="styles/main.css", trailing_slash=false, cachebust=true) | safe }}">
@@ -152,9 +128,10 @@
                     <span class="search-btn-text">Search</span>
                     <span class="search-btn-shortcut" aria-hidden="true">Ctrl+K</span>
                 </button>
-                <button class="theme-toggle" role="switch" title="Switch Theme" aria-label="Switch Theme">
-                    <span class="theme-icon-dark" aria-hidden="true">{{ <icon name="sun" /> }}</span>
-                    <span class="theme-icon-light" aria-hidden="true">{{ <icon name="moon" /> }}</span>
+                <button type="button" class="theme-toggle" title="Theme" aria-label="Theme">
+                    <span class="theme-icon" data-for="light" aria-hidden="true">{{ <icon name="sun" /> }}</span>
+                    <span class="theme-icon" data-for="dark" aria-hidden="true">{{ <icon name="moon" /> }}</span>
+                    <span class="theme-icon" data-for="system" aria-hidden="true">{{ <icon name="monitor" /> }}</span>
                 </button>
             </div>
         </nav>
@@ -225,7 +202,7 @@
                     {% endif %}
                     <a href="{{ get_url(path=config.feed_filenames[0] | default(value="atom.xml")) }}" target="_blank" rel="noopener noreferrer" title="RSS Feed" class="social-icon" aria-label="RSS Feed">
                         {{ <icon name="rss" /> }}</a>
-                    <a href="/sitemap/" title="Sitemap" class="social-icon" aria-label="Sitemap">{{ <icon name="network" /> }}</a>
+                    <a href="{{ get_url(path='@/sitemap/index.md') }}" title="Sitemap" class="social-icon" aria-label="Sitemap">{{ <icon name="network" /> }}</a>
                 </div>
             </div>
         </div>
@@ -234,8 +211,6 @@
         {{ <icon name="arrow-up" /> }}
     </button>
     <script src="{{ get_url(path='js/main.js', cachebust=true) | safe }}"></script>
-    <meta id="search-config" data-elasticlunr="{{ get_url(path='elasticlunr.min.js', trailing_slash=false, cachebust=true) | safe }}" data-search-index="{{ get_url(path='search_index.en.js', trailing_slash=false, cachebust=true) | safe }}">
-    <script src="{{ get_url(path='js/search-loader.js', cachebust=true) | safe }}"></script>
     {% include "includes/search.html" %}
 
     <template id="icon-copy">{{ <icon name="copy" /> }}</template>
@@ -254,8 +229,7 @@
         {% set use_mermaid = section.extra.mermaid %}
     {% endif %}
     {% if use_mermaid %}
-    <script defer src="{{ get_url(path='js/mermaid.min.js', cachebust=true) | safe }}"></script>
-    <script defer src="{{ get_url(path='js/mermaid-init.js', cachebust=true) | safe }}"></script>
+    <script defer src="{{ get_url(path='js/mermaid-init.js', cachebust=true) | safe }}" data-mermaid-src="{{ get_url(path='js/mermaid/mermaid.esm.min.mjs', trailing_slash=false, cachebust=true) | safe }}"></script>
     {% endif %}
 </body>
 </html>

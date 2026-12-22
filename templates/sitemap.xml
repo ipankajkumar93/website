@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{# Overrides Zola's built-in sitemap: omits search-data.json (internal search data) and lists
+    llms.txt / llms-full.txt at their real URLs (bin/build.sh flattens them to plain files, so
+    the trailing-slash permalinks Zola generates for them would not resolve). -#}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    {%- for sitemap_entry in entries %}
+    {%- set loc = sitemap_entry.permalink %}
+    {%- if loc is ending_with(pat="/search-data.json/") %}{% continue %}{% endif %}
+    {%- if loc is ending_with(pat=".txt/") %}{% set loc = loc | trim_end(pat="/") %}{% endif %}
+    <url>
+        <loc>{{ loc | escape_xml | safe }}</loc>
+        {%- if sitemap_entry.updated %}
+        <lastmod>{{ sitemap_entry.updated }}</lastmod>
+        {%- endif %}
+    </url>
+    {%- endfor %}
+</urlset>

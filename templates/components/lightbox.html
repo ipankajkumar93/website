@@ -1,0 +1,19 @@
+{% component lightbox(path, alt, width=0, class="") %}
+{#- Whitespace-trimmed so the output is one line and nests cleanly inside `gallery`. -#}
+{%- set is_remote = path is starting_with(pat="http") -%}
+{%- if is_remote -%}
+  {%- set src = path -%}
+{%- else -%}
+  {%- set src = get_url(path=path, trailing_slash=false, cachebust=true) -%}
+  {%- set meta = get_image_metadata(path="static/" ~ path | trim_start(pat="/")) -%}
+  {%- if width and width < meta.width -%}
+    {%- set w = width -%}
+    {%- set h = (meta.height * width / meta.width) | round | int -%}
+  {%- else -%}
+    {%- set w = meta.width -%}
+    {%- set h = meta.height -%}
+  {%- endif -%}
+{%- endif -%}
+{#- src is built by get_url or is an author-supplied https URL; safe keeps query-string ampersands intact -#}
+<a href="{{ src | safe }}" class="lightbox-thumbnail{% if class %} {{ class }}{% endif %}"><img src="{{ src | safe }}" alt="{{ alt }}" loading="lazy" decoding="async"{% if not is_remote %} width="{{ w }}" height="{{ h }}"{% elif width %} width="{{ width }}"{% endif %}></a>
+{%- endcomponent lightbox %}

@@ -8,7 +8,7 @@ description = "Code explorations, engineering thoughts, and life in between."
 
 compile_sass = false
 minify_html = false
-build_search_index = true
+build_search_index = false # Search uses Pagefind (built after zola build); see bin/build.sh
 generate_feeds = true
 feed_filenames = ["atom.xml"] # default template
 
@@ -19,11 +19,6 @@ taxonomies = [
   {name = "rtd_tags", feed = true},
   {name = "post_tags", feed = true},
 ]
-
-# Search Configuration
-
-[search]
-index_format = "elasticlunr_javascript"
 
 # Markdown & Rendering
 
@@ -53,6 +48,8 @@ mermaid = false         # Toggle to enable Mermaid.js flowchart rendering global
 analytics_url = "https://um.pankaj.xyz/script.js"          # Optional: Umami or custom analytics script URL
 analytics_website_id = "ada632ca-2811-47a4-ab84-82c2edc0280f" # Optional: Website ID
 analytics_domains = "pankaj.xyz,www.pankaj.xyz"          # Optional: Allowed analytics domains
+post_footer_note = "Written by human, polished by AI" # Shown under each article; set to "" to hide
+related_posts = 3        # Number of related posts (by shared tags) shown under articles; 0 disables
 
 # Section configurations
 

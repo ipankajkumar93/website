@@ -1,5 +1,15 @@
-{% component youtube(id) %}
+{% component youtube(id, title="YouTube video", thumbnail="") %}
+{#- Click-to-load facade: nothing is requested from YouTube until the visitor presses play
+    (main.js swaps in the youtube-nocookie iframe). Without JS it is a plain link to the video.
+    `thumbnail` is an optional static/-relative image; no remote thumbnail is fetched. -#}
 <div class="youtube-embed">
-    <iframe width="640" height="360" src="https://www.youtube-nocookie.com/embed/{{id}}" title="YouTube video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+  <a class="youtube-facade" href="https://www.youtube.com/watch?v={{ id | urlencode }}" data-youtube-id="{{ id }}" data-youtube-title="{{ title }}" aria-label="Play video: {{ title }}">
+    {%- if thumbnail %}
+    {%- set thumb_meta = get_image_metadata(path="static/" ~ thumbnail | trim_start(pat="/")) %}
+    <img src="{{ get_url(path=thumbnail, trailing_slash=false, cachebust=true) | safe }}" alt="" loading="lazy" decoding="async" width="{{ thumb_meta.width }}" height="{{ thumb_meta.height }}">
+    {%- endif %}
+    <span class="youtube-facade-title">{{ title }}</span>
+    <span class="youtube-play" aria-hidden="true"><svg viewBox="0 0 68 48" width="68" height="48"><path class="youtube-play-bg" d="M66.5 7.7a8.5 8.5 0 0 0-6-6C55.3 0 34 0 34 0S12.7 0 7.5 1.7a8.5 8.5 0 0 0-6 6C0 12.9 0 24 0 24s0 11.1 1.5 16.3a8.5 8.5 0 0 0 6 6C12.7 48 34 48 34 48s21.3 0 26.5-1.7a8.5 8.5 0 0 0 6-6C68 35.1 68 24 68 24s0-11.1-1.5-16.3"/><path class="youtube-play-icon" d="M45 24 27 14v20"/></svg></span>
+  </a>
 </div>
 {% endcomponent youtube %}

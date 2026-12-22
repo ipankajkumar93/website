@@ -131,6 +131,13 @@
 {% endif -%}
 
 {# ── JSON-LD Structured Data ─────────────────────────────────────── #}
+{%- set_global same_as = [] %}
+{%- for key in ["github", "linkedin", "x"] %}
+  {%- if contact_page.extra and key in contact_page.extra %}
+    {%- set profile_url = contact_page.extra[key].url | default(value="") %}
+    {%- if profile_url is starting_with(pat="https://") %}{% set_global same_as = [...same_as, profile_url] %}{% endif %}
+  {%- endif %}
+{%- endfor %}
 <script type="application/ld+json">
 {% if og_type == "article" -%}
 {% if "posts" in page.components or "travel" in page.components -%}
@@ -152,7 +159,8 @@
   "author": {
     "@type": "Person",
     "name": {{ config.title | json_encode | safe }},
-    "url": "{{ config.base_url | safe }}"
+    "url": "{{ config.base_url | safe }}"{% if same_as | length > 0 %},
+    "sameAs": {{ same_as | json_encode | safe }}{% endif %}
   },
   "publisher": {
     "@type": "Person",
@@ -160,7 +168,8 @@
     "logo": {
       "@type": "ImageObject",
       "url": "{{ config.base_url | safe }}icons/icon-512x512.png"
-    }
+    }{% if same_as | length > 0 %},
+    "sameAs": {{ same_as | json_encode | safe }}{% endif %}
   },
   "datePublished": "{{ article_published_time | date(format='%Y-%m-%dT%H:%M:%S%z') }}",
   "dateModified": "{{ article_modified_time | date(format='%Y-%m-%dT%H:%M:%S%z') }}"{% if page and page.word_count %},
@@ -180,8 +189,37 @@
     "logo": {
       "@type": "ImageObject",
       "url": "{{ config.base_url | safe }}icons/icon-512x512.png"
-    }
+    }{% if same_as | length > 0 %},
+    "sameAs": {{ same_as | json_encode | safe }}{% endif %}
   }
 }
 {% endif -%}
 </script>
+
+{#- BreadcrumbList for pages and non-root sections (titles JSON-encoded; URLs are Zola permalinks) #}
+{%- set crumb_target = page | default(value=section | default(value=false)) %}
+{%- if crumb_target and crumb_target.ancestors and crumb_target.ancestors | length > 0 %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {%- for ancestor_path in crumb_target.ancestors %}
+    {%- set ancestor = get_section(path=ancestor_path, metadata_only=true) %}
+    {
+      "@type": "ListItem",
+      "position": {{ loop.index }},
+      "name": {% if loop.first %}"Home"{% else %}{{ ancestor.title | default(value=ancestor_path) | json_encode | safe }}{% endif %},
+      "item": "{{ ancestor.permalink | safe }}"
+    },
+    {%- endfor %}
+    {
+      "@type": "ListItem",
+      "position": {{ crumb_target.ancestors | length + 1 }},
+      "name": {{ crumb_target.title | default(value=config.title) | json_encode | safe }},
+      "item": "{{ crumb_target.permalink | safe }}"
+    }
+  ]
+}
+</script>
+{%- endif %}

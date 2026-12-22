@@ -8,8 +8,8 @@ name = "flux"
 description = "A modern network management interface for OpenWRT routers"
 created = "Dec 2026"
 pushed = "Dec 2026"
-stars = 0
-forks = 0
+stars = 30
+forks = 5
 language = "Svelte, TypeScript, JavaScript, Shell"
 links = [
   { name = "URL", url = "https://ipankajkumar93.github.io/flux/" },

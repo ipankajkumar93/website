@@ -69,7 +69,7 @@ Verify all required fields are present in the `+++` TOML block:
 ### Shortcode Syntax
 - Verify Zola 0.23 component syntax is used (per `shortcodes` skill):
   - Block: `{% <admonition kind="note"> %}...{% </admonition> %}`
-  - Inline: `{{ <img path="..." alt="..." /> }}`, `{{ <img_caption path="..." caption="..." /> }}`, `{{ <youtube id="..." /> }}`, `{{ <icon name="..." /> }}`
+  - Inline: `{{ <img path="..." alt="..." /> }}`, `{{ <img_caption path="..." caption="..." /> }}`, `{{ <youtube id="..." /> }}`, `{{ <lightbox path="..." alt="..." /> }}`, `{{ <icon name="..." /> }}`; block: `{% <gallery> %}...{% </gallery> %}`
 - Verify `img` / `img_caption` paths are relative to `static/` (not starting with `/static/`)
 - Flag old-style `{{ shortcode() }}` or Hugo-style `{{< shortcode >}}`
 

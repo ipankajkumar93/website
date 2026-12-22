@@ -15,6 +15,14 @@ fi
 TITLE=$(echo "$TITLE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 DESC=$(echo "$DESC" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
 
+# Escape backslashes and double quotes so titles like 'The "Best" Guide' stay valid TOML.
+toml_escape() {
+    local s="${1//\\/\\\\}"
+    printf '%s' "${s//\"/\\\"}"
+}
+TITLE_TOML=$(toml_escape "$TITLE")
+DESC_TOML=$(toml_escape "$DESC")
+
 # Convert title to lowercase and replace spaces with hyphens
 SLUG=$(echo "$TITLE" | tr '[:upper:]' '[:lower:]' | tr -s ' ' '-' | tr -cd 'a-z0-9-')
 # Remove leading/trailing hyphens
@@ -39,8 +47,8 @@ draft = true # Set this to false when you're ready to publish the article to pro
 slug = "$SLUG"
 type = "travel"
 in_search_index = true
-title = "$TITLE"
-description = "$DESC"
+title = "$TITLE_TOML"
+description = "$DESC_TOML"
 date = $CURRENT_DATE
 # updated = $CURRENT_DATE
 
