@@ -178,7 +178,7 @@
         {% set contact_page = get_page(path="contact/index.md") %}
         <div class="footer-inner">
             <div class="footer-left">
-               <span>© 2018 – {{ now() | date(format="%Y") }} All rights reserved.</span>
+               <span>© 2018 – <span class="current-year">{{ now() | date(format="%Y") }}</span> All rights reserved.</span>
             </div>
             <div class="footer-center">
                 <span class="footer-crafted">Crafted with {{ <icon name="heart" class="heart-icon" /> }} by {{ config.title }}</span>

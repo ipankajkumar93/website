@@ -92,6 +92,15 @@ if (themeToggle) {
     });
 }
 
+// ── Footer Year ─────────────────────────────────────────────────────
+// The template renders the build year as a no-JS fallback; move it forward
+// to the visitor's current year so the site needn't be redeployed each January.
+const footerYear = document.querySelector('.current-year');
+if (footerYear) {
+    const year = new Date().getFullYear();
+    if (year > Number(footerYear.textContent)) footerYear.textContent = year;
+}
+
 // ── DOM-dependent functionality ───────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
 
